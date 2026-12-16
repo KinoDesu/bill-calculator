@@ -39,6 +39,11 @@ export function SessionProvider({
 
             setSession(savedSession);
         } catch (error) {
+            // Sem sessão salva legível: o app abre normalmente, só sem retomar a mesa.
+            if (__DEV__) {
+                console.warn("[SessionContext] Falha ao ler a sessão salva", error);
+            }
+            setSession(null);
         } finally {
             setLoading(false);
         }

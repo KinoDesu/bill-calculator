@@ -7,6 +7,7 @@ import { useTable } from "@/contexts/TableContext";
 import { ClientRegisterRequest } from "@/models/ClientRegisterRequest";
 import { ClientService } from "@/services/clientService";
 import { TableService } from "@/services/tableService";
+import { handleError } from "@/utils/handleError";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, TextInput, View } from "react-native";
@@ -43,14 +44,15 @@ export default function registerClients() {
                     return;
                 }
 
-                ClientService.getTableClients(table.tableId).then(
+                return ClientService.getTableClients(table.tableId).then(
                     (clientList) => {
                         setNewClientQuantity(table.clientQuantity - clientList.length)
                         setInitialIndex(clientList.length + 1)
                     }
                 );
             })
-            .catch(() => {
+            .catch((error) => {
+                handleError(error, "Não foi possível recuperar a mesa");
                 router.replace("/table/join");
             })
             .finally(() => {
@@ -155,8 +157,14 @@ export default function registerClients() {
                                             message: "Cadastrando clientes",
                                         });
 
+                                        let registered = 0;
+
                                         try {
-                                            for (const name of clientNames) {
+                                            if (!table?.tableId) {
+                                                throw new Error("Mesa sem identificador");
+                                            }
+
+                                            for (const name of clientNames.slice(0, newClientQuantity)) {
                                                 const request: ClientRegisterRequest = {
                                                     name: name.trim(),
                                                     clientId: null,
@@ -164,8 +172,10 @@ export default function registerClients() {
 
                                                 await ClientService.registerClient(
                                                     request,
-                                                    table?.tableId!
+                                                    table.tableId
                                                 );
+
+                                                registered++;
                                             }
 
                                             router.replace({
@@ -175,6 +185,20 @@ export default function registerClients() {
                                                 },
                                             });
                                         } catch (error) {
+                                            if (registered > 0) {
+                                                // Mantém na tela só quem ainda não foi cadastrado,
+                                                // para que tentar de novo não duplique clientes.
+                                                setClientNames((current) => current.slice(registered));
+                                                setNewClientQuantity((current) => current - registered);
+                                                setInitialIndex((current) => current + registered);
+                                            }
+
+                                            handleError(
+                                                error,
+                                                registered > 0
+                                                    ? `Só ${registered} cliente(s) foram cadastrados`
+                                                    : "Não foi possível cadastrar os clientes"
+                                            );
                                         } finally {
                                             setLoading({
                                                 status: false,

@@ -1,56 +1,103 @@
-# Welcome to your Expo app 👋
+# Calcula Conta
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo para dividir a conta com os amigos. Crie uma **mesa**, convide as pessoas por QR code, cada um lança seus pedidos e o app calcula quanto cada um deve, com taxa de serviço.
 
-## Get started
+> Ideia, decisões e perguntas em aberto: [docs/conceito.md](docs/conceito.md)
 
-1. Install dependencies
+## Funcionalidades
 
-   ```bash
-   npm install
-   ```
+- [x] Criar mesa (nome, quantidade de pessoas) e cadastrar clientes
+- [x] Entrar na mesa por QR code ou código de 5 caracteres
+- [x] Retomar a última mesa ao reabrir o app
+- [x] Lançar, editar e excluir pedidos, com os clientes que dividem cada item
+- [x] Filtrar apenas os meus pedidos
+- [x] Convidar pessoas (QR code e código copiável)
+- [x] Conta com serviço (%), "minha conta" e divisão entre um grupo de clientes
+- [x] Editar nome, editar mesa e limpar pedidos pelo menu
+- [x] Tema claro e escuro
+- [ ] Couvert, gorjeta e divisão desigual
+- [ ] Atualização da mesa em tempo real
+- [ ] Pagamento
 
-2. Start the app
+## Tecnologias
 
-   ```bash
-   npx expo start
-   ```
+- [Expo](https://expo.dev) SDK 57 com [Expo Router](https://docs.expo.dev/router/introduction)
+- React 19 e React Native 0.86, TypeScript
+- axios para a API, AsyncStorage para a sessão
+- `expo-camera` (leitura de QR), `react-native-svg`, `react-native-toast-message`
+- EAS Build para gerar o APK
 
-In the output, you'll find options to open the app in a
+> ⚠️ O Expo mudou. Antes de programar, leia a documentação da versão exata: https://docs.expo.dev/versions/v57.0.0/ (ver [AGENTS.md](AGENTS.md)).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Pré-requisitos
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Node.js 24 e npm
+- Backend **bill-calculator** acessível (repositório separado)
+- Para gerar APK: conta Expo e [EAS CLI](https://docs.expo.dev/eas/)
 
-## Get a fresh project
+## Configuração
 
-When you're ready, run:
+O app lê duas variáveis de ambiente, definidas em `.cd/<ambiente>/values-<ambiente>.yaml`:
 
-```bash
-npm run reset-project
+```yaml
+environment:
+  - name: API_BASE_URL     # URL base da API
+    value: "http://<host>:8080/bill-calculator"
+  - name: APP_DEEP_LINK    # deep link usado nos QR codes
+    value: "exp://<host>:8081/--/"
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Para rodar localmente, crie um `.env` na raiz com os prefixos `EXPO_PUBLIC_`:
 
-### Other setup steps
+```bash
+EXPO_PUBLIC_API_BASE_URL=http://<host>:8080/bill-calculator
+EXPO_PUBLIC_APP_DEEP_LINK=exp://<host>:8081/--/
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Como rodar
 
-## Learn more
+```bash
+npm install
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+| Comando | O que faz |
+|---|---|
+| `npm start` | Inicia o servidor de desenvolvimento |
+| `npm run android` | Abre no Android |
+| `npm run ios` | Abre no iOS |
+| `npm run web` | Abre na web |
+| `npm run lint` | Roda o lint (`expo lint`) |
+| `npm run build:apk -- dev` | Gera o APK (EAS, perfil `preview`) usando `.cd/dev/values-dev.yaml` |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Estrutura do projeto
 
-## Join the community
+```
+src/
+├── app/          # Rotas: index, table/create, table/join, table/[tableCode]/...
+├── components/   # Botões, menu, formulário de pedido, QR scanner, toasts
+├── contexts/     # Sessão, mesa e estilos
+├── services/     # Chamadas à API e sessão local
+├── models/       # Tipos TypeScript
+├── constants/    # Tema e níveis de erro
+├── config/       # Variáveis de ambiente
+└── styles/       # Estilos compartilhados
+```
 
-Join our community of developers creating universal apps.
+## Deploy de desenvolvimento
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Todo Pull Request para `development` aciona o workflow `.github/workflows/deploy-development.yml`: valida o projeto web, conecta via Tailscale a um Raspberry Pi, envia o código, instala dependências, gera o `.env` e reinicia o serviço do Metro. Os segredos (Tailscale e SSH) ficam em GitHub Secrets.
+
+## Documentação
+
+- [docs/conceito.md](docs/conceito.md) — ideia, arquitetura, estado atual e perguntas em aberto
+- [CHANGELOG.md](CHANGELOG.md) — histórico de mudanças
+
+## Fluxo de trabalho
+
+- Branch de desenvolvimento: `development`; novas funcionalidades em `feature/...` com Pull Request.
+- A cada mudança relevante, atualize o [CHANGELOG.md](CHANGELOG.md) e, se uma decisão mudar, o [conceito.md](docs/conceito.md).
+
+## Licença
+
+MIT. O arquivo `LICENSE` atual é o do template do Expo e deve ser revisado com o nome do autor do projeto.

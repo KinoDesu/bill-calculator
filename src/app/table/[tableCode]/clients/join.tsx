@@ -8,6 +8,7 @@ import { useTable } from "@/contexts/TableContext";
 import { Client } from "@/models/Client";
 import { ClientService } from "@/services/clientService";
 import { TableService } from "@/services/tableService";
+import { handleError } from "@/utils/handleError";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Platform, ScrollView, Text, View } from "react-native";
@@ -48,7 +49,7 @@ export default function joinClient() {
             setClientList(clientList);
 
         } catch (error) {
-
+            handleError(error, "Não foi possível carregar a mesa");
             router.replace("/table/join");
         } finally {
             setLoading({
@@ -97,7 +98,7 @@ export default function joinClient() {
                                 gap: 15,
                             }}>
 
-                                {clientList ? (
+                                {clientList.length > 0 ? (
                                     clientList.map((client) => (
                                         <ThemedButton
                                             key={client.clientId}
@@ -110,7 +111,9 @@ export default function joinClient() {
                                     ))
                                 ) :
                                     (
-                                        <Text>no clis</Text>
+                                        <Text style={baseStyle.style.textStyle}>
+                                            Nenhum cliente cadastrado nesta mesa. Peça para quem criou a mesa registrar os clientes.
+                                        </Text>
                                     )}
 
                             </ScrollView>

@@ -1,5 +1,7 @@
 import { ThemedButton } from "@/components/button";
 import { CustomNumberInput } from "@/components/customNumberInput";
+import { showError } from "@/components/CustomToast";
+import ErrorEnum from "@/constants/errorEnum";
 import { SquareButton } from "@/components/squareButton";
 import { useBaseStyle } from "@/contexts/StyleContext";
 import { Client } from "@/models/Client";
@@ -9,6 +11,7 @@ import { TableRegisterRequest } from "@/models/TableRegisterRequest";
 import { ClientService } from "@/services/clientService";
 import { OrderService } from "@/services/orderService";
 import { TableService } from "@/services/tableService";
+import { handleError } from "@/utils/handleError";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
@@ -85,6 +88,10 @@ export function CustomMenu({
 
     // Não permite nome vazio
     if (!newName) {
+      showError(
+        ErrorEnum.WARNING.description,
+        "O nome não pode ficar vazio."
+      );
       return;
     }
 
@@ -107,6 +114,7 @@ export function CustomMenu({
       await onRefresh();
       closeMenuOption();
     } catch (error) {
+      handleError(error, "Não foi possível atualizar seu nome");
     } finally {
       onLoadingChange({
         status: false,
@@ -131,6 +139,10 @@ export function CustomMenu({
 
     // Não permite nome vazio
     if (!newTableName) {
+      showError(
+        ErrorEnum.WARNING.description,
+        "O nome da mesa não pode ficar vazio."
+      );
       return;
     }
 
@@ -166,6 +178,7 @@ export function CustomMenu({
         },
       });
     } catch (error) {
+      handleError(error, "Não foi possível atualizar a mesa");
     } finally {
       onLoadingChange({
         status: false,
@@ -176,6 +189,10 @@ export function CustomMenu({
 
   async function cleanOrders() {
     if (menuCleanOrdersInput.trim() !== "excluir") {
+      showError(
+        ErrorEnum.WARNING.description,
+        'Digite "excluir" para confirmar a limpeza dos pedidos.'
+      );
       return;
     }
 
@@ -191,6 +208,7 @@ export function CustomMenu({
       closeMenuOption();
       setMenuCleanOrdersInput("");
     } catch (error) {
+      handleError(error, "Não foi possível limpar os pedidos");
     } finally {
       onLoadingChange({
         status: false,

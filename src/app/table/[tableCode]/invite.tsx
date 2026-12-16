@@ -1,9 +1,11 @@
 import { Background } from "@/components/background";
+import { showSuccess } from "@/components/CustomToast";
 import { SquareButton } from "@/components/squareButton";
 import { useBaseStyle } from "@/contexts/StyleContext";
 import { useTable } from "@/contexts/TableContext";
 import { QrCode } from "@/models/QrCode";
 import { TableService } from "@/services/tableService";
+import { handleError } from "@/utils/handleError";
 import * as Clipboard from "expo-clipboard";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -26,7 +28,6 @@ export default function Invite() {
 
     useEffect(() => {
         loadTable();
-        loadQrCode();
     }, [tableCode]);
 
     async function loadTable() {
@@ -40,8 +41,10 @@ export default function Invite() {
 
             setTable(table);
 
-        } catch (error) {
+            await loadQrCode(table.tableId);
 
+        } catch (error) {
+            handleError(error, "Não foi possível carregar a mesa");
             router.replace("/table/join");
         } finally {
             setLoading({
@@ -51,12 +54,19 @@ export default function Invite() {
         }
     }
 
-    async function loadQrCode() {
+    // Recebe o id da mesa já carregada: o `table` do contexto pode ainda estar vazio aqui.
+    async function loadQrCode(tableId: string | null) {
+        if (!tableId) {
+            handleError(null, "Não foi possível gerar o QR code: mesa sem identificador");
+            return;
+        }
+
         try {
-            const qrCode = await TableService.getQrCode(table!.tableId!);
+            const qrCode = await TableService.getQrCode(tableId);
 
             setQrcode(qrCode);
         } catch (error) {
+            handleError(error, "Não foi possível gerar o QR code");
         }
     }
 
@@ -110,7 +120,12 @@ export default function Invite() {
                                             icon="content-copy"
                                             iconSize={24}
                                             onPress={async () => {
-                                                await Clipboard.setStringAsync(qrCode.code);
+                                                try {
+                                                    await Clipboard.setStringAsync(qrCode.code);
+                                                    showSuccess("Código copiado!");
+                                                } catch (error) {
+                                                    handleError(error, "Não foi possível copiar o código");
+                                                }
                                             }}
                                         />
                                     </View>
