@@ -1,12 +1,13 @@
 import { Background } from "@/components/background";
 import { ThemedButton } from "@/components/button";
-import { showError } from "@/components/CustomToast";
+import { showError, showToast } from "@/components/CustomToast";
 import { QRCodeScanner } from "@/components/QRCodeScanner";
 import ErrorEnum from "@/constants/errorEnum";
 import { useBaseStyle } from "@/contexts/StyleContext";
 import { useTable } from "@/contexts/TableContext";
 import { TableService } from "@/services/tableService";
 import { TableSessionService } from "@/services/tableSessionService";
+import { asApiException, handleError } from "@/utils/handleError";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -51,7 +52,18 @@ export default function JoinTable() {
             setSessionClientId(session.clientId ?? "");
             setShowResumeModal(true);
         } catch (error) {
-            await TableSessionService.clear();
+            if (asApiException(error)?.isNotFound) {
+                // A mesa salva não existe mais: só aí a sessão é descartada.
+                await TableSessionService.clear();
+                showToast(
+                    ErrorEnum.INFO.toastType,
+                    ErrorEnum.INFO.description,
+                    "Sua última mesa não está mais disponível."
+                );
+            } else {
+                // Sem conexão ou falha do servidor: mantém a sessão para tentar depois.
+                handleError(error, "Não foi possível verificar sua última mesa");
+            }
         } finally {
             setLoading({ status: false, message: "" })
         }
@@ -123,16 +135,24 @@ export default function JoinTable() {
                         <View style={baseStyle.style.inputContainer}>
                             <QRCodeScanner
                                 onRead={(data) => {
-                                    try {
-                                        const url = new URL(data);
-                                        const code = url.pathname.split("/").pop();
+                                    let code: string | undefined;
 
-                                        if (code) {
-                                            setTableCode(code);
-                                            goToTable(code);
-                                        }
-                                    } catch (error) {
+                                    try {
+                                        code = new URL(data).pathname.split("/").pop();
+                                    } catch {
+                                        code = undefined;
                                     }
+
+                                    if (!code) {
+                                        showError(
+                                            ErrorEnum.WARNING.description,
+                                            "QR code inválido. Escaneie o QR code de uma mesa."
+                                        );
+                                        return;
+                                    }
+
+                                    setTableCode(code);
+                                    goToTable(code);
                                 }}
                             />
 

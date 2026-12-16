@@ -8,6 +8,28 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Branch `feature/claude-updates`
+
+#### Adicionado
+- `src/utils/handleError.ts`: ponto único para mostrar erros ao usuário, com o contexto da ação ("Não foi possível criar a mesa") e a causa (sem conexão, tempo esgotado, mensagem do servidor). Evita avisos repetidos e não mostra texto técnico de exceções internas.
+- Erros da API com mensagens claras para falta de conexão, timeout e status HTTP comuns (400, 401, 403, 404, 409, 429, 5xx).
+- Avisos de validação que antes eram silenciosos: nome vazio e confirmação "excluir" no menu, QR code inválido.
+
+#### Alterado
+- `ApiException` passa a carregar tipo (`network`, `timeout`, `http`, `unknown`), status e nível; o interceptor do axios a lança em toda falha, em vez de exibir um toast genérico.
+- Timeout padrão das requisições de 3 s para 8 s; removidos os timeouts fixos de `tableService`.
+- Todos os `catch` vazios (criar mesa, entrar, convite, clientes, pedidos, conta, menu) agora informam o que falhou.
+- Ao reabrir "Entrar em uma mesa", a sessão salva só é descartada se a mesa não existir mais (404); com a internet fora ela é mantida.
+- Cadastro de clientes: se parte do cadastro falhar, os já cadastrados saem da lista, e tentar de novo não duplica.
+- Sessão salva corrompida é descartada em vez de quebrar a abertura do app.
+
+#### Corrigido
+- Convite: o QR code era pedido antes de a mesa carregar e a falha era silenciosa.
+- Cadastro de clientes: falha ao buscar a lista de clientes ficava sem tratamento.
+- Texto provisório `no clis` na escolha de cliente, trocado por uma mensagem de lista vazia.
+
+### Já na branch `development`
+
 Já está na branch `development` (PR #2, `feature/create-screens`, mesclado em 2026-12-16; commits de 2026-09-11 a 2026-09-26) e ainda não tem versão.
 
 ### Adicionado
@@ -39,8 +61,6 @@ Já está na branch `development` (PR #2, `feature/create-screens`, mesclado em 
 - Tela "About" (placeholder) e `console.log` de depuração do layout e da home.
 
 ### Pendente
-- Tratar os `catch` vazios que escondem erros.
-- Trocar o texto provisório `no clis` em `clients/join.tsx`.
 - Remover o script `reset-project` ou criar `scripts/reset-project.js`.
 - Revisar o `LICENSE` (ainda é o do template do Expo).
 - Definir a versão do app e adicionar testes.

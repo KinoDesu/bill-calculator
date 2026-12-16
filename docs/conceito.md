@@ -1,7 +1,7 @@
 # Conceito — Calcula Conta
 
 > Documento vivo. Registra a ideia, as decisões e o estado do projeto.
-> Última atualização: 2026-12-16, com base na branch `development` no commit `e8db978` (merge do PR #2, `feature/create-screens`).
+> Última atualização: 2026-12-16, com base na branch `development` no commit `e8db978` (merge do PR #2) mais a branch `feature/claude-updates` (tratamento de erros).
 
 **Legenda de confiança**
 - ✅ **Confirmado** — existe no código ou no repositório.
@@ -77,7 +77,7 @@ App (Expo / React Native / Web)  ──HTTP (axios)──▶  API "bill-calculat
 | GET / POST / DELETE | `/table/{id}/orders` | Listar, registrar e apagar todos os pedidos |
 | GET / DELETE | `/order/{id}` | Buscar e excluir um pedido |
 
-Erros da API chegam como `{ errors: [{ code, message, level, description }] }` e viram **toast** automaticamente (níveis ERROR, FATAL, INFO, WARNING). Timeout das requisições: 3 s.
+Erros da API chegam como `{ errors: [{ code, message, level, description }] }`. O interceptor (`services/api.ts`) converte toda falha em `ApiException` (tipos `network`, `timeout`, `http`, `unknown`) com mensagem pronta para o usuário, e cada tela chama `handleError(error, "contexto")` (`utils/handleError.ts`) para mostrar o toast. Timeout das requisições: 8 s.
 
 ### 4.3 Estrutura do código ✅
 
@@ -103,6 +103,7 @@ src/
 ├── constants/                # theme.ts, errorEnum.ts
 ├── config/environment.ts     # Variáveis EXPO_PUBLIC_*
 ├── exceptions/ApiException.ts
+├── utils/handleError.ts      # Toast de erro com contexto
 ├── hooks/                    # useTheme, useColorScheme
 └── styles/baseStyle.ts       # Estilos compartilhados (BaseStyle.theme / BaseStyle.style)
 ```
@@ -156,8 +157,8 @@ Identificadores: `com.kinodesu.billcalculator` (iOS e Android), scheme `calculac
 - CI de desenvolvimento e script de build de APK.
 
 **Dívidas técnicas e observações**
-- Vários `catch` vazios engolem erros (ex.: `join.tsx`, `create.tsx`, `index.tsx` da mesa).
-- `clients/join.tsx` exibe o texto provisório `no clis` quando não há lista de clientes.
+- Todo novo `catch` deve chamar `handleError(error, "contexto")`; evite `catch` vazio.
+- Falta um `ErrorBoundary` de rota para erros de renderização (não verificado na documentação do Expo v57).
 - `ClientService.updateClient` e `TableService.updateTable` chamam os mesmos endpoints de criação (`POST`); confirmar que o backend trata como atualização quando há id.
 - API de desenvolvimento em HTTP e `usesCleartextTraffic` ativo — ok para dev, revisar antes de produção.
 - O workflow de deploy roda em Pull Request (antes do merge), então um PR já publica no ambiente de desenvolvimento.

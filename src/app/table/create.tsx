@@ -11,6 +11,7 @@ import { ClientRegisterRequest } from "@/models/ClientRegisterRequest";
 import { TableRegisterRequest } from "@/models/TableRegisterRequest";
 import { ClientService } from "@/services/clientService";
 import { TableService } from "@/services/tableService";
+import { handleError } from "@/utils/handleError";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Text, TextInput, View } from "react-native";
@@ -87,8 +88,8 @@ export default function createTable() {
                tableCode: createdTable.code!,
             },
          });
-      } catch (erro) {
-
+      } catch (error) {
+         handleError(error, "Não foi possível criar a mesa");
       } finally {
          setLoading({
             status: false,

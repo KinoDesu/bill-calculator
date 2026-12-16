@@ -2,6 +2,8 @@ import { Background } from "@/components/background";
 import { ThemedButton } from "@/components/button";
 import ClientSelect from "@/components/ClientSelect";
 import { CustomNumberInput } from "@/components/customNumberInput";
+import { showError } from "@/components/CustomToast";
+import ErrorEnum from "@/constants/errorEnum";
 import { useBaseStyle } from "@/contexts/StyleContext";
 import { useTable } from "@/contexts/TableContext";
 import { Client } from "@/models/Client";
@@ -10,6 +12,7 @@ import { OrderRegisterRequest } from "@/models/OrderRegisterRequest";
 import { ClientService } from "@/services/clientService";
 import { OrderService } from "@/services/orderService";
 import { TableService } from "@/services/tableService";
+import { handleError } from "@/utils/handleError";
 import { MaterialIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -82,10 +85,16 @@ export default function OrderForm({ mode }: OrderFormProps) {
                 return;
             }
 
-            await loadClients(currentTable.tableId);
+            if (!(await loadClients(currentTable.tableId))) {
+                return;
+            }
 
             if (mode === "edit") {
                 if (!orderId) {
+                    showError(
+                        ErrorEnum.ERROR.description,
+                        "Pedido não identificado."
+                    );
                     router.back();
                     return;
                 }
@@ -94,6 +103,7 @@ export default function OrderForm({ mode }: OrderFormProps) {
             }
 
         } catch (error) {
+            handleError(error, "Não foi possível carregar a mesa");
             router.replace("/table/join");
         } finally {
             setLoading({
@@ -103,7 +113,7 @@ export default function OrderForm({ mode }: OrderFormProps) {
         }
     }
 
-    async function loadClients(tableId: string) {
+    async function loadClients(tableId: string): Promise<boolean> {
         try {
             setLoading({
                 status: true,
@@ -114,8 +124,12 @@ export default function OrderForm({ mode }: OrderFormProps) {
 
             setClients(clients);
 
+            return true;
         } catch (error) {
+            handleError(error, "Não foi possível carregar os clientes");
             router.back();
+
+            return false;
         }
     }
 
@@ -143,6 +157,7 @@ export default function OrderForm({ mode }: OrderFormProps) {
             );
 
         } catch (error) {
+            handleError(error, "Não foi possível carregar o pedido");
             router.back();
         }
     }
@@ -200,7 +215,12 @@ export default function OrderForm({ mode }: OrderFormProps) {
             setSuccessOrder(order);
 
         } catch (error) {
-
+            handleError(
+                error,
+                mode === "create"
+                    ? "Não foi possível registrar o pedido"
+                    : "Não foi possível atualizar o pedido"
+            );
         } finally {
             setLoading({
                 status: false,

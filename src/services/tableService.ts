@@ -15,10 +15,7 @@ export class TableService {
 
     static async getQrCode(tableId: string): Promise<QrCode> {
         const response = await api.get<QrCode>(
-            `/table/${tableId}/qrCode`,
-            {
-                timeout: 3000,
-            }
+            `/table/${tableId}/qrCode`
         );
 
         return response.data;
@@ -36,10 +33,7 @@ export class TableService {
 
     static async getTableDataByCode(tableCode: string): Promise<Table> {
         const response = await api.get<Table>(
-            `/table/code/${tableCode}`,
-            {
-                timeout: 3000,
-            }
+            `/table/code/${tableCode}`
         );
 
         return response.data;

@@ -11,6 +11,7 @@ import { ClientService } from "@/services/clientService";
 import { OrderService } from "@/services/orderService";
 import { TableService } from "@/services/tableService";
 import { TableSessionService } from "@/services/tableSessionService";
+import { handleError } from "@/utils/handleError";
 import {
    router,
    Stack,
@@ -83,6 +84,7 @@ export default function TableRoom() {
                   message: "",
                });
             }).catch((error) => {
+               handleError(error, "Não foi possível carregar os pedidos");
             }).finally(() => {
                setLoading({
                   status: false,
@@ -104,7 +106,7 @@ export default function TableRoom() {
          }
 
       } catch (error) {
-
+         handleError(error, "Não foi possível entrar na mesa");
          router.replace("/table/join");
       } finally {
          setLoading({
@@ -134,6 +136,7 @@ export default function TableRoom() {
             "Pedido removido com sucesso!"
          )
       } catch (error) {
+         handleError(error, "Não foi possível remover o pedido");
       } finally {
          setShowModal(false);
       }

@@ -9,6 +9,7 @@ import { ClientService } from "@/services/clientService";
 import { OrderService } from "@/services/orderService";
 import { TableService } from "@/services/tableService";
 import { TableSessionService } from "@/services/tableSessionService";
+import { handleError } from "@/utils/handleError";
 import { MaterialIcons } from "@expo/vector-icons";
 import {
     router,
@@ -93,6 +94,7 @@ export default function Billing() {
             setTableClients(clients);
             setOrderList(orders);
         } catch (error) {
+            handleError(error, "Não foi possível carregar a conta");
             router.replace("/");
         } finally {
             setLoading({
