@@ -1,0 +1,79 @@
+# Changelog
+
+Todas as mudanças relevantes do projeto ficam registradas aqui.
+
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+> `package.json` e `app.json` ainda marcam a versão `1.0.0`, que foi a do projeto inicial. O PR #2 traz muitas funcionalidades novas; defina um número de versão para ele na hora de publicar.
+
+## [Não lançado]
+
+Já está na branch `development` (PR #2, `feature/create-screens`, mesclado em 2026-12-16; commits de 2026-09-11 a 2026-09-26) e ainda não tem versão.
+
+### Adicionado
+- **Mesas:** criar mesa (nome, até 15 caracteres, e 2 a 20 pessoas), entrar por código de 5 caracteres ou QR code, editar mesa e limpar todos os pedidos pelo menu (confirmação digitando "excluir").
+- **Convite:** tela com QR code e código da sala, com botão de copiar (`expo-clipboard`); `expo-camera` para ler o QR.
+- **Clientes:** cadastro de clientes da mesa, escolha de quem você é ao entrar ("Se apresente") e alteração do próprio nome.
+- **Sessão:** a última mesa fica salva no aparelho (AsyncStorage) e o app pergunta se você quer voltar para ela.
+- **Pedidos:** criar, editar e excluir pedidos (item, valor, quantidade, clientes que dividem), lista expansível e filtro "só os meus".
+- **Conta:** subtotal, serviço (%), total, "minha conta" e seleção de vários clientes com total do grupo e valor por pessoa.
+- **Interface:** tema claro e escuro, toasts de sucesso e erro (`react-native-toast-message`), tratamento de teclado (`react-native-keyboard-controller`), ícones MaterialIcons, `SquareButton`, `CustomMenu`, `CustomNumberInput`.
+- **API:** serviços de mesa, cliente, pedido e sessão com axios (timeout de 3 s); erros da API exibidos como toast.
+- **Camada de dados:** modelos TypeScript e contextos `SessionContext`, `TableContext` e `StyleContext`.
+- **CI/CD:** workflow `deploy-development.yml` (PR para `development`): valida o projeto web, conecta via Tailscale a um Raspberry Pi, publica por SSH e reinicia o serviço do Metro.
+- **Ambientes:** variáveis `API_BASE_URL` e `APP_DEEP_LINK` em `.cd/dev/values-dev.yaml`.
+- **Build:** script `npm run build:apk -- <ambiente>` (EAS, perfil `preview`) e `.easignore`.
+- **Documentação:** `docs/conceito.md`, novo `README.md` e este `CHANGELOG.md` (2026-12-16).
+- Snippet do VS Code para criar telas (`.vscode/screen-template.code-snippets`).
+
+### Alterado
+- Home: os botões agora navegam para "Criar uma mesa" e "Entrar em uma mesa".
+- Tema: antes os modos light e dark eram idênticos; agora têm paletas próprias e cores de alerta.
+- Estilos: `BaseStyle` reescrito e entregue por contexto (`useBaseStyle`) em vez de ser recriado em cada tela.
+- Scheme do app: `billcalculator` → `calculaconta`.
+- `app.json`: caminhos dos ícones corrigidos, `softwareKeyboardLayoutMode: "pan"` no Android, `expo-build-properties` com `usesCleartextTraffic` e imagem de splash apontando para `icon.png`.
+- Dependências atualizadas dentro do Expo SDK 57.
+- `README.md` deixa de ser o texto do template do Expo.
+
+### Removido
+- Tela "About" (placeholder) e `console.log` de depuração do layout e da home.
+
+### Pendente
+- Tratar os `catch` vazios que escondem erros.
+- Trocar o texto provisório `no clis` em `clients/join.tsx`.
+- Remover o script `reset-project` ou criar `scripts/reset-project.js`.
+- Revisar o `LICENSE` (ainda é o do template do Expo).
+- Definir a versão do app e adicionar testes.
+- Rever o uso de HTTP e `usesCleartextTraffic` antes de ir para produção.
+
+## [1.0.0] - 2026-09-10
+
+Projeto inicial (PR #1, `feature/create-home-page`).
+
+### Adicionado
+- Tela inicial com o título "Calcula Conta" e os botões "Criar uma mesa" e "Entrar em uma mesa" (ainda sem navegação).
+- Componentes `Background` (fundos SVG) e `ThemedButton`.
+- Sistema de tema (`useTheme`, `useColorScheme`) e estilos base.
+- Tela "About" como placeholder e ícone do app.
+- Projeto criado com `create-expo-app` (Expo SDK 57, React 19.2.3, React Native 0.86.3, TypeScript 6).
+- Configuração do EAS Build (perfis `development`, `preview` e `production`) e identificadores `com.kinodesu.billcalculator`.
+- React Compiler e `typedRoutes` ativados.
+- `AGENTS.md` e `CLAUDE.md` mandando consultar a documentação do Expo v57; plugin `expo` do Claude habilitado em `.claude/settings.json`.
+
+### Histórico de commits
+`e1633ba` Initial commit · `1eb9f56` test commit · `2c7fa80` create base home page · `4a6d830` ajusta estilos · `826b1a4` icon test · `e39c545` Merge PR #1
+
+## Linha do tempo do PR #2 (referência)
+
+| Período | O que aconteceu |
+|---|---|
+| 2026-09-11 a 09-13 | Criar e entrar em mesa, QR code, acesso pelo celular, ajustes de scheme e build |
+| 2026-09-14 | Finalização da criação de mesa, convite e pedidos; início do CI com Tailscale e Raspberry Pi |
+| 2026-09-15 | Ajustes no workflow, variáveis de ambiente de deploy, AsyncStorage |
+| 2026-09-16 a 09-18 | Tela de pedido, `StyleContext`, entrada de clientes, sessão, `CustomMenu` |
+| 2026-09-22 a 09-24 | Edição de mesa e de pedido, teclado, MaterialIcons, toasts |
+| 2026-09-26 | Tratamento de erros, script de build do APK, `.easignore` |
+| 2026-12-16 | Merge do PR #2 em `development` (`e8db978`) |
+
+[Não lançado]: https://github.com/KinoDesu/bill-calculator/compare/e39c545...e8db978
+[1.0.0]: https://github.com/KinoDesu/bill-calculator/commit/e39c545
