@@ -51,8 +51,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "build:apk": "node scripts/build-apk.js",
-    "build:web": "node scripts/build-web.js",
-    "vercel-build": "expo export"
+    "build:web": "node scripts/build-web.js"
   },
   "private": true
 }

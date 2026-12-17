@@ -7,6 +7,6 @@
 #                 A porta 8082 é um palpite: ajuste para a porta real.
 environment:
   - name: API_BASE_URL
-    value: "https://kino.tail3f613f.ts.net/bill-calculator"
+    value: "https://calculacontaapi.onrender.com/bill-calculator"
   - name: APP_DEEP_LINK
     value: "http://kino.tail3f613f.ts.net:8082/"
