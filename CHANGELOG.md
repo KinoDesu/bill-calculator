@@ -12,11 +12,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 #### Alterado
 - Nome do app de "Calcula Conta" para **Racha Mesa**: título da tela inicial, nome exibido no aparelho e na aba do navegador (`name` do `app.json`), README e `docs/conceito.md`.
-- Identificadores técnicos renomeados para `rachamesa`: `slug` e `scheme` do `app.json`, `name` do `package.json`, identificadores `com.kinodesu.rachamesa` (iOS e Android), chave de armazenamento local (`@rachamesa/table-session`), pasta e serviço do deploy (`/opt/rachamesa/frontend`, `rachamesa-frontend`) e pasta do nginx (`/var/www/rachamesa`). O repositório passou a ser `KinoDesu/rachamesa` e os links foram atualizados.
+- Identificadores técnicos renomeados para `rachamesa`: `scheme` do `app.json`, `name` do `package.json`, identificadores `com.kinodesu.rachamesa` (iOS e Android), chave de armazenamento local (`@rachamesa/table-session`), pasta e serviço do deploy (`/opt/rachamesa/frontend`, `rachamesa-frontend`) e pasta do nginx (`/var/www/rachamesa`). O repositório passou a ser `KinoDesu/rachamesa` e os links foram atualizados.
+- Mantido o `slug` `bill-calculator` no `app.json`: o projeto do EAS (`extra.eas.projectId`) está registrado com esse slug e o `eas build` falha se os dois não baterem.
 - Mantida a URL da API (`calculacontaapi.onrender.com/bill-calculator`), que ainda não foi alterada.
 
 #### Atenção
-- Trocar `slug` e identificadores exige ajustes fora do código: o projeto do EAS (`slug`), o servidor do deploy (pasta e serviço systemd com o novo nome) e a pasta do nginx. Quem tem a versão antiga instalada perde a "última mesa" salva.
+- Trocar os identificadores exige ajustes fora do código: as credenciais do EAS para o novo `com.kinodesu.rachamesa` (o primeiro build precisa gerar o keystore), o servidor do deploy (pasta e serviço systemd com o novo nome) e a pasta do nginx. Quem tem a versão antiga instalada perde a "última mesa" salva.
 
 ### Branch `feature/deploy-web-vercel`
 
