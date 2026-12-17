@@ -8,11 +8,25 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Branch `feature/deploy-web-vercel`
+
+#### Adicionado
+- Workflow `.github/workflows/deploy-web-vercel.yml`: gera o site e publica na Vercel a cada push em `development` (ambiente `dev`) e manualmente, escolhendo `dev` ou `prod`. O ambiente define os valores (`.cd/<ambiente>-web/`) e o projeto da Vercel (secrets `VERCEL_PROJECT_ID` / `VERCEL_PROJECT_ID_PROD`).
+- `web/vercel.json` (rotas `/table/<código>/...` e URLs limpas), copiado para o pacote pelo `build:web`.
+- `build:web` avisa quando o site é HTTPS e a API é HTTP (*Mixed Content*).
+
+#### Orientação
+- Desconectar o Git do projeto na Vercel: conectado, ela gera um deploy a cada commit em qualquer branch.
+
+#### Observado
+- O site na Vercel não acessava a API por *Mixed Content* (página HTTPS chamando `http://…:8080`). Com a API em HTTPS (Render) resta liberar CORS para o endereço do site.
+
 ### Branch `fix/order-client-picker`
 
 #### Corrigido
 - Caixa de seleção de clientes (`ClientSelect`, usada em *Fazer pedido* e em *Minha conta*): no celular a lista não rolava quando a mesa tinha muita gente, pois era um elemento absoluto fora dos limites do pai (o Android não entrega o toque). Agora, no nativo, a lista fica no fluxo da tela.
 - Na web (celular), a lista aparecia parcialmente atrás do botão *Fazer pedido*: o `zIndex` ficava preso no contêiner pai. O contêiner dos campos do pedido agora tem `zIndex` maior que o do botão.
+
 ### Branch `fix/ci-expo-env`
 
 #### Corrigido

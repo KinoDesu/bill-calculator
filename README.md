@@ -115,6 +115,17 @@ ssh <usuario>@<host> 'mkdir -p /var/www/calculaconta && tar -xzf /tmp/web-dev-we
 
 Como servir (rotas e CORS) e o que falta para abrir ao público: [docs/conceito.md](docs/conceito.md) (seção 6).
 
+## Deploy do site na Vercel
+
+O workflow `.github/workflows/deploy-web-vercel.yml` gera o site (`npm run build:web -- <ambiente>-web`) e publica na Vercel:
+
+- **Automático:** a cada push em `development` (merge de Pull Request ou commit direto), ambiente `dev`.
+- **Manual:** Actions → *Deploy Web (Vercel)* → *Run workflow*, escolhendo `dev` ou `prod`.
+- **Valores:** `dev` usa `.cd/dev-web/values-dev-web.yaml`; `prod` usa `.cd/prod-web/values-prod-web.yaml` (crie esta pasta antes do primeiro deploy de prod).
+- **Projetos:** cada ambiente vai para o seu projeto na Vercel. Secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (dev) e `VERCEL_PROJECT_ID_PROD` (prod). Os IDs ficam em `.vercel/project.json` depois de `npx vercel link`.
+- **Desconecte o Git no projeto da Vercel** (Settings → Git → Disconnect). Conectado, a Vercel faz um deploy a cada commit de qualquer branch, além deste workflow.
+- **A API precisa ser HTTPS** (o navegador bloqueia `http://` em página HTTPS, *Mixed Content*) e liberar CORS para o endereço do site. O `build:web` avisa quando encontra essa combinação.
+
 ## Deploy de desenvolvimento
 
 Todo Pull Request para `development` aciona o workflow `.github/workflows/deploy-development.yml`: valida o projeto web, conecta via Tailscale a um Raspberry Pi, envia o código, instala dependências, gera o `.env` e reinicia o serviço do Metro. Os segredos (Tailscale e SSH) ficam em GitHub Secrets.

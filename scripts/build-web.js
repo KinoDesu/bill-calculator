@@ -23,6 +23,18 @@ for (const [name, value] of Object.entries(variables)) {
     console.log(`   ${name}=${value}`);
 }
 
+// Páginas em HTTPS não podem chamar APIs em HTTP: o navegador bloqueia ("Mixed Content").
+const apiUrl = variables.EXPO_PUBLIC_API_BASE_URL;
+const siteUrl = variables.EXPO_PUBLIC_APP_DEEP_LINK;
+
+if (siteUrl.startsWith("https://") && apiUrl.startsWith("http://")) {
+    console.warn(
+        "\n⚠️  ATENÇÃO: o site será servido em HTTPS, mas API_BASE_URL é HTTP.\n" +
+            "   O navegador vai bloquear as chamadas à API (Mixed Content).\n" +
+            "   Use uma URL HTTPS para a API.\n"
+    );
+}
+
 const distPath = path.resolve("dist");
 const archivePath = path.resolve(`web-${environment}.tar.gz`);
 
@@ -42,6 +54,9 @@ if (!fs.existsSync(path.join(distPath, "index.html"))) {
     console.error("❌ O build terminou sem gerar dist/index.html.");
     process.exit(1);
 }
+
+// Regras de rotas para hospedagem na Vercel (inofensivo em outros servidores).
+fs.copyFileSync(path.resolve("web/vercel.json"), path.join(distPath, "vercel.json"));
 
 console.log("\n📦 Empacotando...");
 
