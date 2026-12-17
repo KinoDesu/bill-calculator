@@ -12,7 +12,7 @@
 
 ## 1. Visão geral
 
-**Racha Mesa** (repositório `rachaconta`) é um aplicativo mobile, com versão web, para dividir a conta de bares e restaurantes de forma colaborativa. ✅
+**Racha Mesa** (repositório `rachamesa`) é um aplicativo mobile, com versão web, para dividir a conta de bares e restaurantes de forma colaborativa. ✅
 
 A unidade central é a **mesa**: uma pessoa cria a mesa, convida os amigos por QR code ou código, cada um lança os pedidos e o app calcula quanto cada um deve, com taxa de serviço. ✅
 
@@ -123,7 +123,7 @@ src/
 | Build | EAS Build (perfis `development`, `preview`, `production`) |
 | Otimização | React Compiler ativado |
 
-Identificadores: `com.kinodesu.rachaconta` (iOS e Android), scheme `rachaconta`.
+Identificadores: `com.kinodesu.rachamesa` (iOS e Android), scheme `rachamesa`.
 
 > **Atenção (AGENTS.md):** o Expo mudou. Antes de escrever código, consulte a documentação da versão exata: https://docs.expo.dev/versions/v57.0.0/
 
@@ -134,13 +134,13 @@ Identificadores: `com.kinodesu.rachaconta` (iOS e Android), scheme `rachaconta`.
 
 ## 6. Build, deploy e CI ✅
 
-- **Deploy de desenvolvimento** (`.github/workflows/deploy-development.yml`): dispara em Pull Request para `development`. Valida com `expo export --platform web`, conecta via **Tailscale** a um **Raspberry Pi**, envia o código por SSH, roda `npm ci`, gera o `.env` e reinicia o serviço `rachaconta-frontend` (Metro) com systemd.
+- **Deploy de desenvolvimento** (`.github/workflows/deploy-development.yml`): dispara em Pull Request para `development`. Valida com `expo export --platform web`, conecta via **Tailscale** a um **Raspberry Pi**, envia o código por SSH, roda `npm ci`, gera o `.env` e reinicia o serviço `rachamesa-frontend` (Metro) com systemd.
 - **APK**: `npm run build:apk -- dev` lê o YAML, grava as variáveis no `env` do perfil `preview` em `eas.json` (e em um `.env`), roda `eas build --platform android --profile preview` e restaura os arquivos. O motivo: o log do EAS mostrou "No environment variables ... found for the preview environment" e nenhuma linha de carga do `.env`, então só o `.env` local não era garantia de chegar ao build.
 - **Build automático do APK** (`.github/workflows/build-apk.yml`): push em `development` ou execução manual; usa o secret `EXPO_TOKEN` e, por padrão, `--no-wait` (o build segue no EAS).
 - **Versão web** (`npm run build:web -- dev-web`, ou o workflow manual *Build Web*): gera `dist/` (site estático) e o pacote `web-dev-web.tar.gz` com as variáveis de `.cd/dev-web/values-dev-web.yaml` já gravadas no código. O pacote é levado ao Raspberry com `scp` e descompactado numa pasta servida por um servidor web.
   - **Rotas:** o site tem arquivos como `table/[tableCode].html`. Um servidor de arquivos simples não sabe que `/table/ABC12` deve abrir esse arquivo; é preciso uma regra de reescrita. Exemplo para nginx (não testado):
     ```nginx
-    root /var/www/rachaconta;
+    root /var/www/rachamesa;
     location / { try_files $uri $uri.html $uri/ @app; }
     location @app {
         rewrite ^/table/[^/]+/(.+)$ /table/[tableCode]/$1.html break;
@@ -206,7 +206,7 @@ Identificadores: `com.kinodesu.rachaconta` (iOS e Android), scheme `rachaconta`.
 
 ## 11. Informações do repositório ✅
 
-- GitHub: `KinoDesu/rachaconta` (branch de trabalho: `development`)
+- GitHub: `KinoDesu/rachamesa` (branch de trabalho: `development`)
 - Autor: Leonardo Fujimura
 - Histórico: 56 commits; 2 Pull Requests mesclados (#1 `feature/create-home-page`, #2 `feature/create-screens`).
 - Licença: MIT (herdada do template, a revisar).

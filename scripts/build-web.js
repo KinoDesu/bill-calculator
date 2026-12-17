@@ -92,6 +92,6 @@ const sizeMb = (fs.statSync(archivePath).size / 1024 / 1024).toFixed(1);
 console.log(`\n✅ Pronto: ${archivePath} (${sizeMb} MB) e .vercel/output`);
 console.log("\nPara levar ao servidor:");
 console.log(`   scp web-${environment}.tar.gz <usuario>@<host>:/tmp/`);
-console.log("   ssh <usuario>@<host> 'mkdir -p /var/www/rachaconta && \\");
-console.log(`     tar -xzf /tmp/web-${environment}.tar.gz -C /var/www/rachaconta'`);
+console.log("   ssh <usuario>@<host> 'mkdir -p /var/www/rachamesa && \\");
+console.log(`     tar -xzf /tmp/web-${environment}.tar.gz -C /var/www/rachamesa'`);
 console.log("\nDetalhes de servidor (rotas, CORS): docs/conceito.md, seção 6.");

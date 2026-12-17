@@ -12,7 +12,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 #### Alterado
 - Nome do app de "Calcula Conta" para **Racha Mesa**: título da tela inicial, nome exibido no aparelho e na aba do navegador (`name` do `app.json`), README e `docs/conceito.md`.
-- Identificadores técnicos renomeados para `rachaconta`: `slug` e `scheme` do `app.json`, `name` do `package.json`, identificadores `com.kinodesu.rachaconta` (iOS e Android), chave de armazenamento local (`@rachaconta/table-session`), pasta e serviço do deploy (`/opt/rachaconta/frontend`, `rachaconta-frontend`) e pasta do nginx (`/var/www/rachaconta`). O repositório passou a ser `KinoDesu/rachaconta` e os links foram atualizados.
+- Identificadores técnicos renomeados para `rachamesa`: `slug` e `scheme` do `app.json`, `name` do `package.json`, identificadores `com.kinodesu.rachamesa` (iOS e Android), chave de armazenamento local (`@rachamesa/table-session`), pasta e serviço do deploy (`/opt/rachamesa/frontend`, `rachamesa-frontend`) e pasta do nginx (`/var/www/rachamesa`). O repositório passou a ser `KinoDesu/rachamesa` e os links foram atualizados.
 - Mantida a URL da API (`calculacontaapi.onrender.com/bill-calculator`), que ainda não foi alterada.
 
 #### Atenção
@@ -144,5 +144,5 @@ Projeto inicial (PR #1, `feature/create-home-page`).
 | 2026-09-26 | Tratamento de erros, script de build do APK, `.easignore` |
 | 2026-12-16 | Merge do PR #2 em `development` (`e8db978`) |
 
-[Não lançado]: https://github.com/KinoDesu/rachaconta/compare/e39c545...e8db978
-[1.0.0]: https://github.com/KinoDesu/rachaconta/commit/e39c545
+[Não lançado]: https://github.com/KinoDesu/rachamesa/compare/e39c545...e8db978
+[1.0.0]: https://github.com/KinoDesu/rachamesa/commit/e39c545

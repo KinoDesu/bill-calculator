@@ -110,7 +110,7 @@ Para levar ao Raspberry:
 
 ```bash
 scp web-dev-web.tar.gz <usuario>@<host>:/tmp/
-ssh <usuario>@<host> 'mkdir -p /var/www/rachaconta && tar -xzf /tmp/web-dev-web.tar.gz -C /var/www/rachaconta'
+ssh <usuario>@<host> 'mkdir -p /var/www/rachamesa && tar -xzf /tmp/web-dev-web.tar.gz -C /var/www/rachamesa'
 ```
 
 Como servir (rotas e CORS) e o que falta para abrir ao público: [docs/conceito.md](docs/conceito.md) (seção 6).
