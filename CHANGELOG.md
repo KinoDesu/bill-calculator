@@ -17,6 +17,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Aviso específico quando o app foi gerado sem `API_BASE_URL` ("Este app foi gerado sem o endereço da API"), em vez de "sem conexão".
 
 #### Alterado
+- Deploy de desenvolvimento: o step "Install frontend dependencies" só roda `npm ci` no Raspberry quando o `package-lock.json` ou a versão do Node mudou (hash guardado em `node_modules/.deps-hash`); caso contrário é pulado. O `npm ci` levava ~5 min por deploy. O primeiro deploy depois desta mudança ainda instala tudo, para gravar o hash.
 - `scripts/build-apk.js`: as variáveis agora também vão no `env` do perfil `preview` em `eas.json` (restaurado ao final), porque o log do EAS mostrou que o build não recebia as variáveis do `.env`. Valida as variáveis obrigatórias, preserva um `.env` existente, restaura os arquivos mesmo se o build falhar e aceita `EAS_BUILD_EXTRA_ARGS` (usado no CI).
 
 #### Corrigido
