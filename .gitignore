@@ -44,3 +44,6 @@ example
 
 # pacotes gerados por npm run build:web
 web-*.tar.gz
+
+node_modules/
+!dist/assets/node_modules/
