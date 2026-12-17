@@ -8,6 +8,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Branch `fix/ci-expo-env`
+
+#### Corrigido
+- Workflow *Deploy Frontend*: o passo *Validate Expo project* falhava com `EXPO_PUBLIC_API_BASE_URL não configurada!`, pois `expo export` roda sem as variáveis. Novo passo carrega `.cd/dev/values-dev.yaml` (`scripts/export-env.js`) antes da validação.
+
 ### Branch `fix/api-url-diagnostic`
 
 #### Adicionado
