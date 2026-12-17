@@ -6,6 +6,7 @@ node_modules/
 # Expo
 .expo/
 web-build/
+dist/
 expo-env.d.ts
 
 # Native
@@ -45,6 +46,4 @@ example
 # pacotes gerados por npm run build:web
 web-*.tar.gz
 
-# Permitir as dependências exportadas pelo Expo dentro do dist
-!dist/assets/node_modules/
-!dist/assets/node_modules/**
+.vercel/
