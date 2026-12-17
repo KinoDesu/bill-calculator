@@ -84,4 +84,4 @@ jobs:
         run: npm install --global vercel
 
       - name: Deploy to Vercel (${{ env.DEPLOY_ENV }})
-        run: vercel deploy dist --prod --yes --token "$VERCEL_TOKEN"
+        run: vercel deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"
