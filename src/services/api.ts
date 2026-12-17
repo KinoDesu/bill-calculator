@@ -45,6 +45,16 @@ export function toApiException(error: unknown): ApiException {
     const response = error.response;
 
     if (!response) {
+        if (!environment.apiBaseUrl) {
+            // Build gerado sem EXPO_PUBLIC_API_BASE_URL: nenhuma chamada chega à API.
+            return new ApiException({
+                kind: "network",
+                message:
+                    "Este app foi gerado sem o endereço da API (API_BASE_URL). Gere uma nova versão com a variável configurada.",
+                originalError: error,
+            });
+        }
+
         return new ApiException({
             kind: "network",
             message: "Sem conexão com o servidor. Verifique sua internet.",

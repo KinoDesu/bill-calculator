@@ -42,3 +42,6 @@ example
 /ios
 /android
 .env
+
+# pacotes gerados por npm run build:web
+web-*.tar.gz

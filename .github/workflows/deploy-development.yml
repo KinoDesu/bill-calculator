@@ -104,28 +104,31 @@ jobs:
 
       - name: Install frontend dependencies
         run: |
-          ssh "${{ secrets.RASPBERRY_USER }}@${{ secrets.RASPBERRY_HOST }}" \
-            "bash -lc '
-              set -e
-              source ~/.nvm/nvm.sh
-              nvm use 24
+          # O script roda no Raspberry (lido da entrada padrão, sem expansão local).
+          ssh "${{ secrets.RASPBERRY_USER }}@${{ secrets.RASPBERRY_HOST }}" 'bash -l -s' <<'EOF'
+          set -e
+          source ~/.nvm/nvm.sh
+          nvm use 24
 
-              echo \"Node:\"
-              node --version
+          echo "Node: $(node --version) | NPM: $(npm --version)"
 
-              echo \"NPM:\"
-              npm --version
+          cd /opt/calculaconta/frontend
+          pwd
 
-              echo \"Frontend:\"
-              cd /opt/calculaconta/frontend
-              pwd
+          # `npm ci` apaga o node_modules e reinstala tudo (~5 min no Raspberry).
+          # Só roda quando o package-lock.json ou a versão do Node mudou;
+          # o hash fica salvo dentro do próprio node_modules.
+          HASH="$(sha256sum package-lock.json | cut -d' ' -f1)-node$(node --version)"
+          STAMP=node_modules/.deps-hash
 
-              echo \"Package files:\"
-              ls -la package.json package-lock.json
-
-              echo \"Installing dependencies:\"
-              npm ci
-            '"
+          if [ -d node_modules ] && [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$HASH" ]; then
+            echo "Dependências inalteradas, pulando npm ci."
+          else
+            echo "Dependências novas ou alteradas, instalando:"
+            npm ci --no-audit --no-fund --prefer-offline --progress=false
+            echo "$HASH" > "$STAMP"
+          fi
+          EOF
 
       # ============================================================
       # Gerar .env

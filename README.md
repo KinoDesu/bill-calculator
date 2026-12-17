@@ -84,6 +84,37 @@ src/
 └── styles/       # Estilos compartilhados
 ```
 
+## Build do APK
+
+`npm run build:apk -- dev` gera o APK (EAS Build, perfil `preview`) com as variáveis de `.cd/dev/values-dev.yaml`. O script grava as variáveis no `env` do perfil em `eas.json` durante o build (e restaura o arquivo depois), porque o build roda na nuvem do EAS.
+
+No GitHub Actions, o workflow `.github/workflows/build-apk.yml` roda esse comando:
+
+- **Automático:** a cada push em `development` (merge de Pull Request). Não espera o build terminar; o link do build aparece no log e em expo.dev.
+- **Manual:** Actions → *Build APK* → *Run workflow*. Dá para escolher o ambiente e marcar *wait* para esperar o resultado.
+- **Requisito:** secret `EXPO_TOKEN` (expo.dev → Account settings → Access tokens → Settings → Secrets and variables → Actions no GitHub).
+
+## Versão web
+
+Gera o site estático com as variáveis de um ambiente e empacota em `web-<ambiente>.tar.gz`:
+
+```bash
+npm run build:web -- dev-web
+```
+
+O ambiente `dev-web` (`.cd/dev-web/values-dev-web.yaml`) é o do servidor de testes. **Ajuste `APP_DEEP_LINK` para o endereço e a porta em que o site será servido** (o valor atual é um palpite).
+
+Sem rodar nada local: Actions → *Build Web* → *Run workflow*; ao final, baixe o artefato `web-<ambiente>`.
+
+Para levar ao Raspberry:
+
+```bash
+scp web-dev-web.tar.gz <usuario>@<host>:/tmp/
+ssh <usuario>@<host> 'mkdir -p /var/www/calculaconta && tar -xzf /tmp/web-dev-web.tar.gz -C /var/www/calculaconta'
+```
+
+Como servir (rotas e CORS) e o que falta para abrir ao público: [docs/conceito.md](docs/conceito.md) (seção 6).
+
 ## Deploy de desenvolvimento
 
 Todo Pull Request para `development` aciona o workflow `.github/workflows/deploy-development.yml`: valida o projeto web, conecta via Tailscale a um Raspberry Pi, envia o código, instala dependências, gera o `.env` e reinicia o serviço do Metro. Os segredos (Tailscale e SSH) ficam em GitHub Secrets.

@@ -65,10 +65,12 @@ export const CustomToast = ({ text1, text2 }: any) => {
                 gap: 25
             }}
         >
-            <View style={{ display: "flex", flexDirection: "row", alignItems: "center" }}>
+            <View style={{ display: "flex", flexDirection: "row", alignItems: "center", flexShrink: 0 }}>
                 {icon}
             </View>
-            <View>
+            {/* flex: 1 faz o texto ocupar só o espaço que sobra ao lado do ícone,
+                quebrando linha e aumentando a altura do toast em mensagens longas. */}
+            <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: "bold", color: baseStyle.theme.primary }}>
                     {text1}
                 </Text>

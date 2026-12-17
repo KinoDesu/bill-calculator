@@ -135,7 +135,21 @@ Identificadores: `com.kinodesu.billcalculator` (iOS e Android), scheme `calculac
 ## 6. Build, deploy e CI ✅
 
 - **Deploy de desenvolvimento** (`.github/workflows/deploy-development.yml`): dispara em Pull Request para `development`. Valida com `expo export --platform web`, conecta via **Tailscale** a um **Raspberry Pi**, envia o código por SSH, roda `npm ci`, gera o `.env` e reinicia o serviço `calculaconta-frontend` (Metro) com systemd.
-- **APK**: `npm run build:apk -- dev` gera um `.env` temporário a partir do YAML, roda `eas build --platform android --profile preview` e remove o `.env` ao final.
+- **APK**: `npm run build:apk -- dev` lê o YAML, grava as variáveis no `env` do perfil `preview` em `eas.json` (e em um `.env`), roda `eas build --platform android --profile preview` e restaura os arquivos. O motivo: o log do EAS mostrou "No environment variables ... found for the preview environment" e nenhuma linha de carga do `.env`, então só o `.env` local não era garantia de chegar ao build.
+- **Build automático do APK** (`.github/workflows/build-apk.yml`): push em `development` ou execução manual; usa o secret `EXPO_TOKEN` e, por padrão, `--no-wait` (o build segue no EAS).
+- **Versão web** (`npm run build:web -- dev-web`, ou o workflow manual *Build Web*): gera `dist/` (site estático) e o pacote `web-dev-web.tar.gz` com as variáveis de `.cd/dev-web/values-dev-web.yaml` já gravadas no código. O pacote é levado ao Raspberry com `scp` e descompactado numa pasta servida por um servidor web.
+  - **Rotas:** o site tem arquivos como `table/[tableCode].html`. Um servidor de arquivos simples não sabe que `/table/ABC12` deve abrir esse arquivo; é preciso uma regra de reescrita. Exemplo para nginx (não testado):
+    ```nginx
+    root /var/www/calculaconta;
+    location / { try_files $uri $uri.html $uri/ @app; }
+    location @app {
+        rewrite ^/table/[^/]+/(.+)$ /table/[tableCode]/$1.html break;
+        rewrite ^/table/[^/]+$      /table/[tableCode].html     break;
+        rewrite ^                   /index.html                 break;
+    }
+    ```
+  - **CORS:** se o site e a API ficam em portas diferentes (ex.: 8082 e 8080), o navegador trata como origens diferentes e o backend precisa liberar CORS para o endereço do site. A alternativa é servir os dois pela mesma origem no nginx (`location /bill-calculator/ { proxy_pass http://127.0.0.1:8080; }`) e usar essa URL como `API_BASE_URL`.
+  - **Abrir ao público** exige ainda: API em HTTPS (uma página HTTPS não chama HTTP), HTTPS no site (a câmera do leitor de QR só funciona assim no navegador) e QR codes com link web em vez de `exp://`.
 - O Android permite tráfego HTTP sem TLS (`usesCleartextTraffic`), pois a API de desenvolvimento usa HTTP.
 
 ## 7. Identidade visual ✅
