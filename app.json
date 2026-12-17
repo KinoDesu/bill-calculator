@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "bill-calculator",
-    "slug": "bill-calculator",
+    "name": "Racha Mesa",
+    "slug": "rachamesa",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "calculaconta",
+    "scheme": "rachamesa",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "/assets/images/icon.png",
-      "bundleIdentifier": "com.kinodesu.billcalculator",
+      "bundleIdentifier": "com.kinodesu.rachamesa",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -23,7 +23,7 @@
         "monochromeImage": "./assets/images/icon.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.kinodesu.billcalculator"
+      "package": "com.kinodesu.rachamesa"
     },
     "web": {
       "output": "static",
