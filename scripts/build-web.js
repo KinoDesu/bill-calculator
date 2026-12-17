@@ -30,8 +30,8 @@ const siteUrl = variables.EXPO_PUBLIC_APP_DEEP_LINK;
 if (siteUrl.startsWith("https://") && apiUrl.startsWith("http://")) {
     console.warn(
         "\n⚠️  ATENÇÃO: o site será servido em HTTPS, mas API_BASE_URL é HTTP.\n" +
-            "   O navegador vai bloquear as chamadas à API (Mixed Content).\n" +
-            "   Use uma URL HTTPS para a API.\n"
+        "   O navegador vai bloquear as chamadas à API (Mixed Content).\n" +
+        "   Use uma URL HTTPS para a API.\n"
     );
 }
 
@@ -56,7 +56,7 @@ if (!fs.existsSync(path.join(distPath, "index.html"))) {
 }
 
 // Regras de rotas para hospedagem na Vercel (inofensivo em outros servidores).
-fs.copyFileSync(path.resolve("web/vercel.json"), path.join(distPath, "vercel.json"));
+// fs.copyFileSync(path.resolve("web/vercel.json"), path.join(distPath, "vercel.json"));
 
 console.log("\n📦 Empacotando...");
 
