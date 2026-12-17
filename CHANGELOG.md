@@ -21,6 +21,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 #### Observado
 - O site na Vercel não acessava a API por *Mixed Content* (página HTTPS chamando `http://…:8080`). Com a API em HTTPS (Render) resta liberar CORS para o endereço do site.
 
+### Branch `fix/order-client-picker`
+
+#### Corrigido
+- Caixa de seleção de clientes (`ClientSelect`, usada em *Fazer pedido* e em *Minha conta*): no celular a lista não rolava quando a mesa tinha muita gente, pois era um elemento absoluto fora dos limites do pai (o Android não entrega o toque). Agora, no nativo, a lista fica no fluxo da tela.
+- Na web (celular), a lista aparecia parcialmente atrás do botão *Fazer pedido*: o `zIndex` ficava preso no contêiner pai. O contêiner dos campos do pedido agora tem `zIndex` maior que o do botão.
+
+### Branch `fix/ci-expo-env`
+
+#### Corrigido
+- Workflow *Deploy Frontend*: o passo *Validate Expo project* falhava com `EXPO_PUBLIC_API_BASE_URL não configurada!`, pois `expo export` roda sem as variáveis. Novo passo carrega `.cd/dev/values-dev.yaml` (`scripts/export-env.js`) antes da validação.
+
 ### Branch `fix/api-url-diagnostic`
 
 #### Adicionado

@@ -3,6 +3,7 @@ import { Client } from "@/models/Client";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {
+    Platform,
     Pressable,
     ScrollView,
     Text,
@@ -72,7 +73,20 @@ export default function ClientSelect({
         onChange(client.clientId);
     };
 
+    // Na web a lista flutua por cima do conteúdo (precisa de zIndex alto no
+    // contêiner pai). No celular (nativo) ela fica no fluxo da tela: um filho
+    // absoluto fora dos limites do pai não recebe toque nem rolagem no Android.
+    const listStyle =
+        Platform.OS === "web"
+            ? baseStyle.style.clientInputListContainer
+            : [baseStyle.style.clientInputListContainer, {
+                position: "relative" as const,
+                top: 0,
+                marginTop: 5,
+            }];
+
     return (
+        <View style={{ width: "100%", maxWidth: 300, zIndex: 10 }}>
         <View style={baseStyle.style.clientSelectContainer}>
             <TextInput
                 value={clientName}
@@ -105,9 +119,10 @@ export default function ClientSelect({
 
                 <MaterialIcons name={open ? "arrow-drop-up" : "arrow-drop-down"} size={36} color={baseStyle.theme.primary} />
             </Pressable>
+        </View>
 
             {open && (
-                <View style={baseStyle.style.clientInputListContainer}>
+                <View style={listStyle}>
                     {filteredClients.length === 0 ? (
                         <View
                             style={{
