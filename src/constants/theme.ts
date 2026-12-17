@@ -15,7 +15,7 @@ export const Colors = {
     primary: '#FFFFFF',
     button: '#443C68',
     inputBorder: '#FFFFFF',
-    inputPlaceHolder: '#18122B',
+    inputPlaceHolder: '#6452a0',
     warningBg: '#8b843c',
     warningIcon: '#eccf7e',
     warningBorder: '#eccf7e',

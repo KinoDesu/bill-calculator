@@ -262,7 +262,7 @@ export default function OrderForm({ mode }: OrderFormProps) {
 
                         <View style={baseStyle.style.container}>
 
-                            <View style={baseStyle.style.inputContainer}>
+                            <View style={[baseStyle.style.inputContainer, { zIndex: 20 }]}>
 
                                 <TextInput
                                     style={baseStyle.style.inputStyle}

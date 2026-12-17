@@ -5,7 +5,6 @@ node_modules/
 
 # Expo
 .expo/
-dist/
 web-build/
 expo-env.d.ts
 
@@ -45,3 +44,7 @@ example
 
 # pacotes gerados por npm run build:web
 web-*.tar.gz
+
+# Permitir as dependências exportadas pelo Expo dentro do dist
+!dist/assets/node_modules/
+!dist/assets/node_modules/**
