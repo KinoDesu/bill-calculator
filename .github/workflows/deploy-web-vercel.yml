@@ -1,0 +1,74 @@
+name: Deploy Web (Vercel)
+
+# Gera o site (npm run build:web) e publica em produção na Vercel.
+#
+# - Automático: a cada push em development (merge de Pull Request).
+# - Manual: Actions > Deploy Web (Vercel) > Run workflow.
+#
+# Secrets necessários (Settings > Secrets and variables > Actions):
+#   VERCEL_TOKEN       vercel.com/account/tokens
+#   VERCEL_ORG_ID      "orgId" de .vercel/project.json (rode `npx vercel link` no seu computador)
+#   VERCEL_PROJECT_ID  "projectId" do mesmo arquivo
+#
+# Se o projeto da Vercel também estiver conectado ao GitHub (Git Integration),
+# cada merge será publicado duas vezes; mantenha só um dos dois.
+
+on:
+  push:
+    branches:
+      - development
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Ambiente (pasta em .cd/)"
+        required: true
+        default: vercel
+        type: string
+
+concurrency:
+  group: deploy-web-vercel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      ENVIRONMENT: ${{ inputs.environment || 'vercel' }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Vercel secrets
+        run: |
+          missing=""
+          [ -z "$VERCEL_TOKEN" ] && missing="$missing VERCEL_TOKEN"
+          [ -z "$VERCEL_ORG_ID" ] && missing="$missing VERCEL_ORG_ID"
+          [ -z "$VERCEL_PROJECT_ID" ] && missing="$missing VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets não configurados:$missing. Veja o cabeçalho de .github/workflows/deploy-web-vercel.yml."
+            exit 1
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web
+        run: npm run build:web -- "$ENVIRONMENT"
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel
+
+      - name: Deploy to Vercel (production)
+        run: vercel deploy dist --prod --yes --token "$VERCEL_TOKEN"

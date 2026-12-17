@@ -115,6 +115,16 @@ ssh <usuario>@<host> 'mkdir -p /var/www/calculaconta && tar -xzf /tmp/web-dev-we
 
 Como servir (rotas e CORS) e o que falta para abrir ao público: [docs/conceito.md](docs/conceito.md) (seção 6).
 
+## Deploy do site na Vercel
+
+O workflow `.github/workflows/deploy-web-vercel.yml` gera o site (`npm run build:web -- vercel`, valores em `.cd/vercel/values-vercel.yaml`) e publica em produção na Vercel:
+
+- **Automático:** a cada push em `development` (merge de Pull Request).
+- **Manual:** Actions → *Deploy Web (Vercel)* → *Run workflow*.
+- **Secrets necessários:** `VERCEL_TOKEN` (vercel.com/account/tokens), `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` (rode `npx vercel link` no seu computador e copie `orgId` e `projectId` de `.vercel/project.json`).
+- Se o projeto na Vercel também estiver conectado ao GitHub, cada merge será publicado duas vezes: mantenha só um dos dois.
+- **A API precisa ser HTTPS.** O site na Vercel é HTTPS e o navegador bloqueia chamadas a `http://` (*Mixed Content*). Troque `API_BASE_URL` em `.cd/vercel/values-vercel.yaml` por uma URL HTTPS e libere CORS no backend para `https://bill-calculator-sigma.vercel.app`. O `build:web` avisa quando encontra essa combinação.
+
 ## Deploy de desenvolvimento
 
 Todo Pull Request para `development` aciona o workflow `.github/workflows/deploy-development.yml`: valida o projeto web, conecta via Tailscale a um Raspberry Pi, envia o código, instala dependências, gera o `.env` e reinicia o serviço do Metro. Os segredos (Tailscale e SSH) ficam em GitHub Secrets.

@@ -8,6 +8,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Branch `feature/deploy-web-vercel`
+
+#### Adicionado
+- Workflow `.github/workflows/deploy-web-vercel.yml`: gera o site e publica em produção na Vercel a cada push em `development` e manualmente. Exige os secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID`.
+- Ambiente `vercel` (`.cd/vercel/values-vercel.yaml`) e `web/vercel.json` (rotas `/table/<código>/...` e URLs limpas), copiado para o pacote pelo `build:web`.
+- `build:web` avisa quando o site é HTTPS e a API é HTTP (*Mixed Content*).
+
+#### Observado
+- O site na Vercel não conseguia acessar a API: o console do navegador mostrou *Mixed Content* (página HTTPS chamando `http://…:8080`). A API precisa de URL HTTPS e CORS liberado para o site; a URL em `values-vercel.yaml` ainda é a antiga (HTTP) até essa decisão.
+
 ### Branch `fix/api-url-diagnostic`
 
 #### Adicionado
