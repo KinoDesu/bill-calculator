@@ -117,13 +117,14 @@ Como servir (rotas e CORS) e o que falta para abrir ao público: [docs/conceito.
 
 ## Deploy do site na Vercel
 
-O workflow `.github/workflows/deploy-web-vercel.yml` gera o site (`npm run build:web -- vercel`, valores em `.cd/vercel/values-vercel.yaml`) e publica em produção na Vercel:
+O workflow `.github/workflows/deploy-web-vercel.yml` gera o site (`npm run build:web -- <ambiente>-web`) e publica na Vercel:
 
-- **Automático:** a cada push em `development` (merge de Pull Request).
-- **Manual:** Actions → *Deploy Web (Vercel)* → *Run workflow*.
-- **Secrets necessários:** `VERCEL_TOKEN` (vercel.com/account/tokens), `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` (rode `npx vercel link` no seu computador e copie `orgId` e `projectId` de `.vercel/project.json`).
-- Se o projeto na Vercel também estiver conectado ao GitHub, cada merge será publicado duas vezes: mantenha só um dos dois.
-- **A API precisa ser HTTPS.** O site na Vercel é HTTPS e o navegador bloqueia chamadas a `http://` (*Mixed Content*). Troque `API_BASE_URL` em `.cd/vercel/values-vercel.yaml` por uma URL HTTPS e libere CORS no backend para `https://bill-calculator-sigma.vercel.app`. O `build:web` avisa quando encontra essa combinação.
+- **Automático:** a cada push em `development` (merge de Pull Request ou commit direto), ambiente `dev`.
+- **Manual:** Actions → *Deploy Web (Vercel)* → *Run workflow*, escolhendo `dev` ou `prod`.
+- **Valores:** `dev` usa `.cd/dev-web/values-dev-web.yaml`; `prod` usa `.cd/prod-web/values-prod-web.yaml` (crie esta pasta antes do primeiro deploy de prod).
+- **Projetos:** cada ambiente vai para o seu projeto na Vercel. Secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (dev) e `VERCEL_PROJECT_ID_PROD` (prod). Os IDs ficam em `.vercel/project.json` depois de `npx vercel link`.
+- **Desconecte o Git no projeto da Vercel** (Settings → Git → Disconnect). Conectado, a Vercel faz um deploy a cada commit de qualquer branch, além deste workflow.
+- **A API precisa ser HTTPS** (o navegador bloqueia `http://` em página HTTPS, *Mixed Content*) e liberar CORS para o endereço do site. O `build:web` avisa quando encontra essa combinação.
 
 ## Deploy de desenvolvimento
 

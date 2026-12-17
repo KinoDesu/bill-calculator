@@ -1,17 +1,25 @@
 name: Deploy Web (Vercel)
 
-# Gera o site (npm run build:web) e publica em produção na Vercel.
+# Gera o site (npm run build:web) e publica na Vercel.
 #
-# - Automático: a cada push em development (merge de Pull Request).
-# - Manual: Actions > Deploy Web (Vercel) > Run workflow.
+# - Automático: a cada push em development (merge de Pull Request ou commit
+#   direto). Usa o ambiente "dev".
+# - Manual: Actions > Deploy Web (Vercel) > Run workflow, escolhendo dev ou prod.
 #
-# Secrets necessários (Settings > Secrets and variables > Actions):
-#   VERCEL_TOKEN       vercel.com/account/tokens
-#   VERCEL_ORG_ID      "orgId" de .vercel/project.json (rode `npx vercel link` no seu computador)
-#   VERCEL_PROJECT_ID  "projectId" do mesmo arquivo
+# O ambiente escolhido define os valores usados no build:
+#   dev  -> .cd/dev-web/values-dev-web.yaml
+#   prod -> .cd/prod-web/values-prod-web.yaml
 #
-# Se o projeto da Vercel também estiver conectado ao GitHub (Git Integration),
-# cada merge será publicado duas vezes; mantenha só um dos dois.
+# Cada ambiente é publicado em seu próprio projeto da Vercel (cada um com a
+# sua URL fixa). Secrets (Settings > Secrets and variables > Actions):
+#   VERCEL_TOKEN            vercel.com/account/tokens
+#   VERCEL_ORG_ID           "orgId" de .vercel/project.json (rode `npx vercel link`)
+#   VERCEL_PROJECT_ID       "projectId" do projeto de DEV
+#   VERCEL_PROJECT_ID_PROD  "projectId" do projeto de PROD (só para ambiente prod)
+#
+# IMPORTANTE: desconecte o repositório do GitHub nas configurações do projeto
+# na Vercel (Settings > Git > Disconnect). Conectado, a Vercel faz um deploy a
+# cada commit em qualquer branch, além deste workflow.
 
 on:
   push:
@@ -20,13 +28,16 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Ambiente (pasta em .cd/)"
+        description: "Ambiente do deploy"
         required: true
-        default: vercel
-        type: string
+        default: dev
+        type: choice
+        options:
+          - dev
+          - prod
 
 concurrency:
-  group: deploy-web-vercel
+  group: deploy-web-vercel-${{ inputs.environment || 'dev' }}
   cancel-in-progress: false
 
 jobs:
@@ -35,10 +46,10 @@ jobs:
     timeout-minutes: 20
 
     env:
-      ENVIRONMENT: ${{ inputs.environment || 'vercel' }}
+      DEPLOY_ENV: ${{ inputs.environment || 'dev' }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_PROJECT_ID: ${{ (inputs.environment || 'dev') == 'prod' && secrets.VERCEL_PROJECT_ID_PROD || secrets.VERCEL_PROJECT_ID }}
 
     steps:
       - name: Checkout
@@ -49,7 +60,9 @@ jobs:
           missing=""
           [ -z "$VERCEL_TOKEN" ] && missing="$missing VERCEL_TOKEN"
           [ -z "$VERCEL_ORG_ID" ] && missing="$missing VERCEL_ORG_ID"
-          [ -z "$VERCEL_PROJECT_ID" ] && missing="$missing VERCEL_PROJECT_ID"
+          if [ -z "$VERCEL_PROJECT_ID" ]; then
+            if [ "$DEPLOY_ENV" = "prod" ]; then missing="$missing VERCEL_PROJECT_ID_PROD"; else missing="$missing VERCEL_PROJECT_ID"; fi
+          fi
           if [ -n "$missing" ]; then
             echo "::error::Secrets não configurados:$missing. Veja o cabeçalho de .github/workflows/deploy-web-vercel.yml."
             exit 1
@@ -64,11 +77,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build web
-        run: npm run build:web -- "$ENVIRONMENT"
+      - name: Build web (${{ env.DEPLOY_ENV }})
+        run: npm run build:web -- "${DEPLOY_ENV}-web"
 
       - name: Install Vercel CLI
         run: npm install --global vercel
 
-      - name: Deploy to Vercel (production)
+      - name: Deploy to Vercel (${{ env.DEPLOY_ENV }})
         run: vercel deploy dist --prod --yes --token "$VERCEL_TOKEN"

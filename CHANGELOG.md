@@ -11,12 +11,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ### Branch `feature/deploy-web-vercel`
 
 #### Adicionado
-- Workflow `.github/workflows/deploy-web-vercel.yml`: gera o site e publica em produção na Vercel a cada push em `development` e manualmente. Exige os secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID`.
-- Ambiente `vercel` (`.cd/vercel/values-vercel.yaml`) e `web/vercel.json` (rotas `/table/<código>/...` e URLs limpas), copiado para o pacote pelo `build:web`.
+- Workflow `.github/workflows/deploy-web-vercel.yml`: gera o site e publica na Vercel a cada push em `development` (ambiente `dev`) e manualmente, escolhendo `dev` ou `prod`. O ambiente define os valores (`.cd/<ambiente>-web/`) e o projeto da Vercel (secrets `VERCEL_PROJECT_ID` / `VERCEL_PROJECT_ID_PROD`).
+- `web/vercel.json` (rotas `/table/<código>/...` e URLs limpas), copiado para o pacote pelo `build:web`.
 - `build:web` avisa quando o site é HTTPS e a API é HTTP (*Mixed Content*).
 
+#### Orientação
+- Desconectar o Git do projeto na Vercel: conectado, ela gera um deploy a cada commit em qualquer branch.
+
 #### Observado
-- O site na Vercel não conseguia acessar a API: o console do navegador mostrou *Mixed Content* (página HTTPS chamando `http://…:8080`). A API precisa de URL HTTPS e CORS liberado para o site; a URL em `values-vercel.yaml` ainda é a antiga (HTTP) até essa decisão.
+- O site na Vercel não acessava a API por *Mixed Content* (página HTTPS chamando `http://…:8080`). Com a API em HTTPS (Render) resta liberar CORS para o endereço do site.
 
 ### Branch `fix/api-url-diagnostic`
 
