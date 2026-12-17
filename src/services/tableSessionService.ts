@@ -1,7 +1,7 @@
 import { TableSession } from "@/models/TableSession";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const KEY = "@calculaconta/table-session";
+const KEY = "@rachaconta/table-session";
 
 export const TableSessionService = {
     async save(session: TableSession): Promise<void> {

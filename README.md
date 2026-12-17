@@ -1,4 +1,4 @@
-# Calcula Conta
+# Racha Mesa
 
 Aplicativo para dividir a conta com os amigos. Crie uma **mesa**, convide as pessoas por QR code, cada um lança seus pedidos e o app calcula quanto cada um deve, com taxa de serviço.
 
@@ -110,7 +110,7 @@ Para levar ao Raspberry:
 
 ```bash
 scp web-dev-web.tar.gz <usuario>@<host>:/tmp/
-ssh <usuario>@<host> 'mkdir -p /var/www/calculaconta && tar -xzf /tmp/web-dev-web.tar.gz -C /var/www/calculaconta'
+ssh <usuario>@<host> 'mkdir -p /var/www/rachaconta && tar -xzf /tmp/web-dev-web.tar.gz -C /var/www/rachaconta'
 ```
 
 Como servir (rotas e CORS) e o que falta para abrir ao público: [docs/conceito.md](docs/conceito.md) (seção 6).

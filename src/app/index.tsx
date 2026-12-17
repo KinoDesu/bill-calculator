@@ -11,7 +11,7 @@ export default function Index() {
     <View style={baseStyle.style.app}>
       <Background type="home" />
       <View style={baseStyle.style.container}>
-        <Text style={baseStyle.style.appTitleStyle}>Calcula Conta</Text>
+        <Text style={baseStyle.style.appTitleStyle}>Racha Mesa</Text>
         <View style={baseStyle.style.buttonContainer}>
           <ThemedButton
             title="Criar uma mesa"
