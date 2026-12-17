@@ -4,11 +4,11 @@
     "slug": "bill-calculator",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/app-icon.png",
     "scheme": "rachamesa",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "/assets/images/icon.png",
+      "icon": "/assets/images/app-icon.png",
       "bundleIdentifier": "com.kinodesu.rachamesa",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -18,9 +18,9 @@
       "softwareKeyboardLayoutMode": "pan",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/icon.png",
-        "backgroundImage": "./assets/images/icon.png",
-        "monochromeImage": "./assets/images/icon.png"
+        "foregroundImage": "./assets/images/app-icon.png",
+        "backgroundImage": "./assets/images/app-icon.png",
+        "monochromeImage": "./assets/images/app-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.kinodesu.rachamesa"
