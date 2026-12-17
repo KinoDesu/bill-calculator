@@ -1,72 +1,107 @@
 const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
-const yaml = require("yaml");
+const { loadEnvironmentVariables } = require("./lib/values");
 
-const environment = process.argv[2];
+/**
+ * Gera o APK (EAS Build, perfil "preview") com as variáveis de um ambiente.
+ *
+ * Uso:   npm run build:apk -- dev
+ *
+ * Variáveis de ambiente opcionais:
+ *   EAS_BUILD_EXTRA_ARGS  argumentos extras para o `eas build`
+ *                         (ex.: "--non-interactive --no-wait" no CI)
+ */
 
-if (!environment) {
-    console.error("❌ Informe o ambiente.");
-    console.error("Exemplo: npm run build:apk -- dev");
-    process.exit(1);
-}
+const PROFILE = "preview";
 
-const valuesPath = path.resolve(
-    `.cd/${environment}/values-${environment}.yaml`
+const { variables: environmentVariables } = loadEnvironmentVariables(
+    process.argv[2],
+    "npm run build:apk -- dev"
 );
 
-if (!fs.existsSync(valuesPath)) {
-    console.error(`❌ Arquivo não encontrado: ${valuesPath}`);
-    process.exit(1);
-}
-
-console.log(`📦 Ambiente: ${environment}`);
-console.log(`📄 Values: ${valuesPath}`);
-
-const values = yaml.parse(
-    fs.readFileSync(valuesPath, "utf8")
-);
-
-if (!Array.isArray(values.environment)) {
-    console.error(
-        "❌ O arquivo values não possui uma propriedade 'environment' válida."
-    );
-    process.exit(1);
-}
-
-const environmentVariables = Object.fromEntries(
-    values.environment.map(({ name, value }) => [
-        name,
-        value
-    ])
-);
-
-const envContent = Object.entries(environmentVariables)
-    .map(([name, value]) => `EXPO_PUBLIC_${name}=${value}`)
-    .join("\n") + "\n";
+// ------------------------------------------------------------------
+// As variáveis precisam chegar ao build, que roda na nuvem do EAS.
+// Um .env local pode não ser enviado, então elas também são gravadas
+// (temporariamente) no `env` do perfil em eas.json, que é lido pelo EAS.
+// Os dois arquivos são restaurados ao final, mesmo em caso de erro.
+// ------------------------------------------------------------------
 
 const envPath = path.resolve(".env");
+const easJsonPath = path.resolve("eas.json");
 
-fs.writeFileSync(envPath, envContent);
+const originalEnv = fs.existsSync(envPath)
+    ? fs.readFileSync(envPath, "utf8")
+    : null;
+const originalEasJson = fs.readFileSync(easJsonPath, "utf8");
 
-console.log("\n🔧 Variáveis carregadas:");
+let restored = false;
 
-for (const name of Object.keys(environmentVariables)) {
-    console.log(`   EXPO_PUBLIC_${name}=***`);
+function restore() {
+    if (restored) {
+        return;
+    }
+
+    restored = true;
+
+    fs.writeFileSync(easJsonPath, originalEasJson);
+
+    if (originalEnv === null) {
+        if (fs.existsSync(envPath)) {
+            fs.unlinkSync(envPath);
+        }
+    } else {
+        fs.writeFileSync(envPath, originalEnv);
+    }
+
+    console.log("\n🧹 .env e eas.json restaurados.");
 }
 
-console.log("\n🚀 Iniciando EAS Build...\n");
+for (const signal of ["SIGINT", "SIGTERM"]) {
+    process.on(signal, () => {
+        restore();
+        process.exit(1);
+    });
+}
+
+const easJson = JSON.parse(originalEasJson);
+
+if (!easJson.build?.[PROFILE]) {
+    console.error(`❌ Perfil "${PROFILE}" não encontrado em eas.json.`);
+    process.exit(1);
+}
+
+easJson.build[PROFILE].env = {
+    ...easJson.build[PROFILE].env,
+    ...environmentVariables,
+};
+
+fs.writeFileSync(easJsonPath, JSON.stringify(easJson, null, 2) + "\n");
+
+fs.writeFileSync(
+    envPath,
+    Object.entries(environmentVariables)
+        .map(([name, value]) => `${name}=${value}`)
+        .join("\n") + "\n"
+);
+
+console.log("\n🔧 Variáveis enviadas ao build:");
+
+for (const [name, value] of Object.entries(environmentVariables)) {
+    console.log(`   ${name}=${value}`);
+}
+
+const extraArgs = process.env.EAS_BUILD_EXTRA_ARGS?.trim() ?? "";
+const command =
+    `eas build --platform android --profile ${PROFILE} ${extraArgs}`.trim();
+
+console.log(`\n🚀 Iniciando EAS Build: ${command}\n`);
 
 try {
-    execSync(
-        "eas build --platform android --profile preview",
-        {
-            stdio: "inherit"
-        }
-    );
-} finally {
-    if (fs.existsSync(envPath)) {
-        fs.unlinkSync(envPath);
-        console.log("\n🧹 .env temporário removido.");
-    }
+    execSync(command, { stdio: "inherit" });
+    restore();
+} catch (error) {
+    restore();
+    console.error(`\n❌ O EAS Build terminou com erro (código ${error.status ?? "?"}).`);
+    process.exit(error.status ?? 1);
 }

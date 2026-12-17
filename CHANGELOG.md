@@ -8,6 +8,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Branch `fix/api-url-diagnostic`
+
+#### Adicionado
+- Workflow `.github/workflows/build-apk.yml`: roda `npm run build:apk -- dev` a cada push em `development` e também manualmente (*Run workflow*, com escolha de ambiente e opção de esperar o build). Exige o secret `EXPO_TOKEN`.
+- Versão web para o servidor de testes: `npm run build:web -- dev-web` (`scripts/build-web.js`) gera o site com as variáveis do ambiente e empacota em `web-<ambiente>.tar.gz`; ambiente `dev-web` em `.cd/dev-web/`; workflow manual `.github/workflows/build-web.yml` que publica o pacote como artefato.
+- `scripts/lib/values.js`: leitura compartilhada dos arquivos `.cd/<ambiente>/values-<ambiente>.yaml` (usada pelos scripts de APK e web).
+- Aviso específico quando o app foi gerado sem `API_BASE_URL` ("Este app foi gerado sem o endereço da API"), em vez de "sem conexão".
+
+#### Alterado
+- `scripts/build-apk.js`: as variáveis agora também vão no `env` do perfil `preview` em `eas.json` (restaurado ao final), porque o log do EAS mostrou que o build não recebia as variáveis do `.env`. Valida as variáveis obrigatórias, preserva um `.env` existente, restaura os arquivos mesmo se o build falhar e aceita `EAS_BUILD_EXTRA_ARGS` (usado no CI).
+
+#### Corrigido
+- Toast: a caixa agora cresce e quebra linha com mensagens longas.
+
 ### Branch `feature/claude-updates`
 
 #### Adicionado
