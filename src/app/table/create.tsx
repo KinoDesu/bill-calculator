@@ -1,4 +1,5 @@
 import { Background } from "@/components/background";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { ThemedButton } from "@/components/button";
 import { CustomNumberInput } from "@/components/customNumberInput";
 import { showError } from "@/components/CustomToast";
@@ -14,7 +15,7 @@ import { TableService } from "@/services/tableService";
 import { handleError } from "@/utils/handleError";
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 
 
 export default function createTable() {
@@ -102,21 +103,7 @@ export default function createTable() {
       <>
          {loading.status ? (
 
-            <View
-               style={[
-                  baseStyle.style.app,
-                  baseStyle.style.loadingContainer,
-               ]}
-            >
-               <ActivityIndicator
-                  size="large"
-                  color={baseStyle.theme.primary}
-               />
-
-               <Text style={baseStyle.style.textStyle}>
-                  {loading.message}
-               </Text>
-            </View>
+            <LoadingScreen message={loading.message} />
          ) : (
             <View style={baseStyle.style.app}>
                <Background type="createTable" />

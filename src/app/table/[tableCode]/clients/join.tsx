@@ -1,4 +1,5 @@
 import { Background } from "@/components/background";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { ThemedButton } from "@/components/button";
 import { showError } from "@/components/CustomToast";
 import ErrorEnum from "@/constants/errorEnum";
@@ -11,7 +12,7 @@ import { TableService } from "@/services/tableService";
 import { handleError } from "@/utils/handleError";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Platform, ScrollView, Text, View } from "react-native";
+import { Platform, ScrollView, Text, View } from "react-native";
 
 export default function joinClient() {
 
@@ -65,21 +66,7 @@ export default function joinClient() {
         <>
             {
                 loading.status ? (
-                    <View
-                        style={[
-                            baseStyle.style.app,
-                            baseStyle.style.loadingContainer,
-                        ]}
-                    >
-                        <ActivityIndicator
-                            size="large"
-                            color={baseStyle.theme.primary}
-                        />
-
-                        <Text style={baseStyle.style.textStyle}>
-                            {loading.message}
-                        </Text>
-                    </View>
+                    <LoadingScreen message={loading.message} />
                 ) : !table ? null : (
                     <View style={baseStyle.style.app}>
                         <Background type="home" />

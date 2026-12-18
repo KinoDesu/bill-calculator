@@ -8,6 +8,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Branch `feature/atualizacao-em-tempo-real`
+
+#### Adicionado
+- Atualização automática da mesa (*polling*) a cada 5 s: a tela da mesa busca a mesa e os pedidos, e a tela de conta busca pedidos e clientes. O hook `usePolling` só roda com a tela em foco e o app aberto (ao voltar do segundo plano atualiza na hora), nunca sobrepõe duas consultas e, se a API falhar, espera cada vez mais (até 30 s) sem mostrar erro a cada tentativa.
+- Puxar para atualizar na tela da mesa (`PullToRefreshScrollView`), com um selo animado (seta que vira ao atingir a distância, anel de progresso e giro enquanto atualiza). No navegador o gesto fica desligado e vale o puxar do próprio navegador e o polling.
+- Tela de carregamento nova (`LoadingScreen`): ondas pulsando em volta de um selo com ícone e três pontinhos animados. Substitui o `ActivityIndicator` de tela cheia em todas as telas.
+- Cor `accent` nos temas claro e escuro, usada nas animações.
+
+#### Alterado
+- O polling pausa com o menu ou a confirmação de exclusão abertos, para a lista não mudar embaixo de quem está usando; só troca o estado quando os dados mudaram (o menu reinicia os campos quando `table` muda).
+- Uma consulta que começou antes de excluir um pedido é descartada, para o pedido removido não reaparecer por um instante.
+
 ### Renomeação para "Racha Mesa"
 
 #### Alterado

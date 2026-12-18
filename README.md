@@ -16,7 +16,7 @@ Aplicativo para dividir a conta com os amigos. Crie uma **mesa**, convide as pes
 - [x] Editar nome, editar mesa e limpar pedidos pelo menu
 - [x] Tema claro e escuro
 - [ ] Couvert, gorjeta e divisão desigual
-- [ ] Atualização da mesa em tempo real
+- [x] Atualização da mesa quase em tempo real (consulta a cada 5 s e puxar para atualizar)
 - [ ] Pagamento
 
 ## Tecnologias
