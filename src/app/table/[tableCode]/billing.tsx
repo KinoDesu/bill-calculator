@@ -1,8 +1,10 @@
 import { Background } from "@/components/background";
 import ClientSelect from "@/components/ClientSelect";
 import { CustomNumberInput } from "@/components/customNumberInput";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { useBaseStyle } from "@/contexts/StyleContext";
 import { useTable } from "@/contexts/TableContext";
+import { usePolling } from "@/hooks/usePolling";
 import { Client } from "@/models/Client";
 import { Order } from "@/models/Order";
 import { ClientService } from "@/services/clientService";
@@ -10,6 +12,7 @@ import { OrderService } from "@/services/orderService";
 import { TableService } from "@/services/tableService";
 import { TableSessionService } from "@/services/tableSessionService";
 import { handleError } from "@/utils/handleError";
+import { isSameData } from "@/utils/isSameData";
 import { MaterialIcons } from "@expo/vector-icons";
 import {
     router,
@@ -18,7 +21,6 @@ import {
 } from "expo-router";
 import { useCallback, useState } from "react";
 import {
-    ActivityIndicator,
     Pressable,
     Text,
     View
@@ -109,6 +111,33 @@ export default function Billing() {
             loadTable();
         }, [loadTable])
     );
+
+    // Atualização automática dos pedidos e dos clientes, sem overlay de
+    // carregamento. Só troca o estado se algo mudou, para não re-renderizar
+    // (nem atrapalhar quem está digitando o serviço) a cada consulta.
+    const syncBilling = useCallback(async () => {
+        const tableId = table?.tableId;
+
+        if (!tableId) {
+            return;
+        }
+
+        const [clients, orders] = await Promise.all([
+            ClientService.getTableClients(tableId),
+            OrderService.getOrdersByTableId(tableId),
+        ]);
+
+        setTableClients((current) =>
+            isSameData(current, clients) ? current : clients
+        );
+        setOrderList((current) =>
+            isSameData(current, orders) ? current : orders
+        );
+    }, [table?.tableId]);
+
+    usePolling(syncBilling, {
+        enabled: !loading.status && !!table?.tableId,
+    });
 
     useFocusEffect(
         useCallback(() => {
@@ -227,34 +256,7 @@ export default function Billing() {
     const total = handleTotal();
 
     if (loading.status) {
-        return (
-            <View style={baseStyle.style.app}>
-                <Background type="home" />
-
-                <View
-                    style={{
-                        flex: 1,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: 20,
-                    }}
-                >
-                    <ActivityIndicator size="large" />
-
-                    <Text
-                        style={[
-                            baseStyle.style.headerTitleStyle,
-                            {
-                                marginTop: 15,
-                                textAlign: "center",
-                            },
-                        ]}
-                    >
-                        {loading.message}
-                    </Text>
-                </View>
-            </View>
-        );
+        return <LoadingScreen message={loading.message} />;
     }
 
     return (

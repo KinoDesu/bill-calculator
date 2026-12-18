@@ -1,4 +1,5 @@
 import { Background } from "@/components/background";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { ThemedButton } from "@/components/button";
 import ClientSelect from "@/components/ClientSelect";
 import { CustomNumberInput } from "@/components/customNumberInput";
@@ -17,7 +18,6 @@ import { MaterialIcons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
     Pressable,
     Text,
     TextInput,
@@ -239,21 +239,7 @@ export default function OrderForm({ mode }: OrderFormProps) {
     return (
         <>
             {loading.status ? (
-                <View
-                    style={[
-                        baseStyle.style.app,
-                        baseStyle.style.loadingContainer,
-                    ]}
-                >
-                    <ActivityIndicator
-                        size="large"
-                        color={baseStyle.theme.primary}
-                    />
-
-                    <Text style={baseStyle.style.textStyle}>
-                        {loading.message}
-                    </Text>
-                </View>
+                <LoadingScreen message={loading.message} />
             ) : (
                 <View style={baseStyle.style.app}>
 

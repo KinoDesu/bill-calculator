@@ -1,4 +1,5 @@
 import { Background } from "@/components/background";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { ThemedButton } from "@/components/button";
 import { showError } from "@/components/CustomToast";
 import ErrorEnum from "@/constants/errorEnum";
@@ -65,21 +66,7 @@ export default function registerClients() {
 
             {
                 loading.status ? (
-                    <View
-                        style={[
-                            baseStyle.style.app,
-                            baseStyle.style.loadingContainer,
-                        ]}
-                    >
-                        <ActivityIndicator
-                            size="large"
-                            color={baseStyle.theme.primary}
-                        />
-
-                        <Text style={baseStyle.style.textStyle}>
-                            {loading.message}
-                        </Text>
-                    </View>
+                    <LoadingScreen message={loading.message} />
                 ) : (
 
                     <View style={baseStyle.style.app}>

@@ -1,10 +1,13 @@
 import { Background } from "@/components/background";
 import { CustomMenu } from "@/components/CustomMenu";
 import { showSuccess } from "@/components/CustomToast";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { OrderItemBox } from "@/components/orderItemBox";
+import { PullToRefreshScrollView } from "@/components/PullToRefreshScrollView";
 import { SquareButton } from "@/components/squareButton";
 import { useBaseStyle } from "@/contexts/StyleContext";
 import { useTable } from "@/contexts/TableContext";
+import { usePolling } from "@/hooks/usePolling";
 import { Client } from "@/models/Client";
 import { Order } from "@/models/Order";
 import { ClientService } from "@/services/clientService";
@@ -12,18 +15,17 @@ import { OrderService } from "@/services/orderService";
 import { TableService } from "@/services/tableService";
 import { TableSessionService } from "@/services/tableSessionService";
 import { handleError } from "@/utils/handleError";
+import { isSameData } from "@/utils/isSameData";
 import {
    router,
    Stack,
    useFocusEffect,
    useLocalSearchParams,
 } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
-   ActivityIndicator,
    Modal,
    Platform,
-   ScrollView,
    StyleSheet,
    Text,
    View
@@ -118,6 +120,55 @@ export default function TableRoom() {
 
    const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
+   // Sobe a cada alteração feita aqui (ex.: excluir pedido). Uma consulta que
+   // começou antes da alteração traz dados antigos e é descartada.
+   const localChangeVersion = useRef(0);
+
+   // Busca a mesa e os pedidos sem overlay de carregamento e só atualiza o
+   // estado se algo mudou. Lança erro em caso de falha (quem chama decide
+   // se mostra ou não).
+   const syncTable = useCallback(async () => {
+      if (!table?.tableId) {
+         return;
+      }
+
+      const version = localChangeVersion.current;
+
+      const [freshTable, freshOrders] = await Promise.all([
+         TableService.getTableDataByCode(tableCode),
+         OrderService.getOrdersByTableId(table.tableId),
+      ]);
+
+      if (version !== localChangeVersion.current) {
+         return;
+      }
+
+      // O menu reinicia os campos de edição quando `table` muda; por isso só
+      // troca a referência se os dados mudaram.
+      if (!isSameData(table, freshTable)) {
+         setTable(freshTable);
+      }
+
+      setOrderList((current) =>
+         isSameData(current, freshOrders) ? current : freshOrders
+      );
+   }, [table, tableCode, setTable]);
+
+   // Atualização manual (puxar a tela): mostra o erro, ao contrário do polling.
+   const handlePullRefresh = useCallback(async () => {
+      try {
+         await syncTable();
+      } catch (error) {
+         handleError(error, "Não foi possível atualizar a mesa");
+      }
+   }, [syncTable]);
+
+   // Atualização automática. Pausa com o menu ou a confirmação de exclusão
+   // abertos, para a lista não mudar embaixo do que a pessoa está fazendo.
+   usePolling(syncTable, {
+      enabled: !loading.status && !!table && !showModal && !menuVisible,
+   });
+
    function handleLeaveTable(): void {
       router.replace({
          pathname: "/",
@@ -125,8 +176,12 @@ export default function TableRoom() {
    }
 
    const handleDeleteOrder = async (orderId: string) => {
+      localChangeVersion.current += 1;
+
       try {
          await OrderService.deleteById(orderId);
+
+         localChangeVersion.current += 1;
 
          setOrderList((currentOrders) =>
             currentOrders.filter((order) => order.orderId !== orderId)
@@ -194,26 +249,15 @@ export default function TableRoom() {
          />
 
          {loading.status ? (
-            <View
-               style={[
-                  baseStyle.style.app,
-                  baseStyle.style.loadingContainer,
-               ]}
-            >
-               <ActivityIndicator
-                  size="large"
-                  color={baseStyle.theme.primary}
-               />
-
-               <Text style={baseStyle.style.textStyle}>
-                  {loading.message}
-               </Text>
-            </View>
+            <LoadingScreen message={loading.message} />
          ) : !table ? null : (
             <View style={baseStyle.style.app}>
                <Background type="home" />
                <View style={baseStyle.style.container}>
-                  <ScrollView style={{
+                  <PullToRefreshScrollView
+                     onRefresh={handlePullRefresh}
+                     disabled={showModal || menuVisible}
+                     style={{
                      width: "100%",
                      paddingHorizontal: 15,
                      flex: 1,
@@ -251,7 +295,7 @@ export default function TableRoom() {
                            ))
                         )}
                      </View>
-                  </ScrollView>
+                  </PullToRefreshScrollView>
 
                   <View style={styles.bottomMenuContainerStyle}>
                      <View style={styles.bottomMenuLeftContainerStyle}>

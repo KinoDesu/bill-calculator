@@ -1,4 +1,5 @@
 import { Background } from "@/components/background";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { ThemedButton } from "@/components/button";
 import { showError, showToast } from "@/components/CustomToast";
 import { QRCodeScanner } from "@/components/QRCodeScanner";
@@ -111,21 +112,7 @@ export default function JoinTable() {
         <>
             {loading.status ? (
 
-                <View
-                    style={[
-                        baseStyle.style.app,
-                        baseStyle.style.loadingContainer,
-                    ]}
-                >
-                    <ActivityIndicator
-                        size="large"
-                        color={baseStyle.theme.primary}
-                    />
-
-                    <Text style={baseStyle.style.textStyle}>
-                        {loading.message}
-                    </Text>
-                </View>
+                <LoadingScreen message={loading.message} />
 
             ) : (
                 <View style={baseStyle.style.app}>

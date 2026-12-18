@@ -1,4 +1,5 @@
 import { Background } from "@/components/background";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { showSuccess } from "@/components/CustomToast";
 import { SquareButton } from "@/components/squareButton";
 import { useBaseStyle } from "@/contexts/StyleContext";
@@ -9,7 +10,7 @@ import { handleError } from "@/utils/handleError";
 import * as Clipboard from "expo-clipboard";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 
 export default function Invite() {
     const { tableCode } = useLocalSearchParams<{
@@ -73,21 +74,7 @@ export default function Invite() {
     return (
         <>
             {loading.status ? (
-                <View
-                    style={[
-                        baseStyle.style.app,
-                        baseStyle.style.loadingContainer,
-                    ]}
-                >
-                    <ActivityIndicator
-                        size="large"
-                        color={baseStyle.theme.primary}
-                    />
-
-                    <Text style={baseStyle.style.textStyle}>
-                        {loading.message}
-                    </Text>
-                </View>
+                <LoadingScreen message={loading.message} />
             ) : !table ? null : (
                 <View style={baseStyle.style.app}>
                     <Background type="home" />
